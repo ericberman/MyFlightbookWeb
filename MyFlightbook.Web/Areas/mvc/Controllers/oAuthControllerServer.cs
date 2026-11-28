@@ -228,8 +228,11 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
         {
             return SafeOp(() =>
             {
-                MFBOauth2Client originalClient = MFBOauth2Client.GetClientByID(clientID)?.FirstOrDefault(); // Pick up the pre-existing logo.
-                MFBOauth2Client client = new MFBOauth2Client(clientID, clientSecret, clientCallBack, clientName, (clientScopes ?? string.Empty).Replace(",", " "), szOwner, isPublic ? ClientType.Public : ClientType.Confidential, originalClient?.Logo);
+                // Never trust a posted owner: the owner is whoever owns the existing row, and the caller must be that owner (or support).
+                MFBOauth2Client originalClient = MFBOauth2Client.GetClientByID(clientID)?.FirstOrDefault() ?? throw new InvalidOperationException("No such client"); // Also picks up the pre-existing logo.
+                if (User.Identity.Name.CompareCurrentCultureIgnoreCase(originalClient.OwningUser) != 0 && !MyFlightbook.Profile.GetUser(User.Identity.Name).CanSupport)
+                    throw new UnauthorizedAccessException("Not authorized to update this client");
+                MFBOauth2Client client = new MFBOauth2Client(clientID, clientSecret, clientCallBack, clientName, (clientScopes ?? string.Empty).Replace(",", " "), originalClient.OwningUser, isPublic ? ClientType.Public : ClientType.Confidential, originalClient.Logo);
                 client.Commit();
                 return new EmptyResult();
             });
@@ -252,7 +255,7 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Index(string clientID, string clientSecret, string clientName, string clientCallBack, string clientOwner)
         {
-            MFBOauth2Client client = new MFBOauth2Client(clientID, clientSecret, clientCallBack, clientName, (Request["clientScopes"] ?? string.Empty).Replace(",", " "), clientOwner, Request["isPublic"] == null ? ClientType.Confidential : ClientType.Public);
+            MFBOauth2Client client = new MFBOauth2Client(clientID, clientSecret, clientCallBack, clientName, (Request["clientScopes"] ?? string.Empty).Replace(",", " "), User.Identity.Name, Request["isPublic"] == null ? ClientType.Confidential : ClientType.Public);
             try
             {
                 client.Commit();

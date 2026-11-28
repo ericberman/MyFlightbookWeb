@@ -134,7 +134,9 @@ namespace OAuthAuthorizationServer.Code
         public void Commit()
         {
             Validate(); // will throw an exception as appropriate
-            DBHelper dbh = new DBHelper("REPLACE INTO allowedoauthclients SET ClientID=?id, ClientSecret=?secret, CallBack=?callback, ClientName=?name, Scopes=?scopes, owningUserName=?user, ClientType=?clientType, logo=?logo");
+            // NOT "REPLACE INTO": that deletes and re-inserts the row, which would wipe any column not listed here
+            DBHelper dbh = new DBHelper(@"INSERT INTO allowedoauthclients SET ClientID=?id, ClientSecret=?secret, CallBack=?callback, ClientName=?name, Scopes=?scopes, owningUserName=?user, ClientType=?clientType, logo=?logo
+                ON DUPLICATE KEY UPDATE ClientSecret=?secret, CallBack=?callback, ClientName=?name, Scopes=?scopes, owningUserName=?user, ClientType=?clientType, logo=?logo");
             dbh.DoNonQuery((comm) =>
             {
                 comm.Parameters.AddWithValue("id", ClientIdentifier.LimitTo(45));
