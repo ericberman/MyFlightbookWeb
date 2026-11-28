@@ -389,15 +389,6 @@
   <data name="HeaderDownloadIOS" xml:space="preserve">
     <value>Download %APP_NAME%  for iPhone and iPad</value>
   </data>
-  <data name="HeaderDownloadIsFree" xml:space="preserve">
-    <value>It's &lt;span style="font-weight: bold"&gt;free!&lt;/span&gt;</value>
-  </data>
-  <data name="HeaderDownloadIsNew" xml:space="preserve">
-    <value>New!</value>
-  </data>
-  <data name="HeaderDownloadWP7" xml:space="preserve">
-    <value>Download %APP_NAME%  for Windows Phone</value>
-  </data>
   <data name="ImageDisclaimer" xml:space="preserve">
     <value>You may only upload images for which you have all necessary rights to do so.</value>
   </data>
@@ -2132,7 +2123,13 @@
   <data name="HeaderTrustedByPilots" xml:space="preserve">
     <value>Trusted by pilots since 2006</value>
   </data>
+  <data name="HeaderWorksWithPartners" xml:space="preserve">
+    <value>Works with popular aviation apps</value>
+  </data>
   <data name="PrintViewIncludePageHeader" xml:space="preserve">
     <value>Include Page Header</value>
+  </data>
+  <data name="AppGalleryTitle" xml:space="preserve">
+    <value>Apps that work with %APP_NAME%</value>
   </data>
 </root>

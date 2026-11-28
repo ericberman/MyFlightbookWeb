@@ -1,6 +1,6 @@
 ﻿/******************************************************
  * 
- * Copyright (c) 2022 MyFlightbook LLC
+ * Copyright (c) 2022-2026 MyFlightbook LLC
  * Contact myflightbook-at-gmail.com for more information
  *
 *******************************************************/
@@ -269,5 +269,35 @@ function validateForm(f, rules, messages) {
         unhighlight: function (element, errorClass) {
             $(element).removeClass("errorItem");
         }
+    });
+}
+
+// Header rotation
+// Rotates among the children of root (default: .headerRotatorItem) every interval ms, showing one at a time by toggling activeClass.
+// Starts from whichever item already has activeClass (or the first).  Pauses on hover/focus and while the tab is hidden; doesn't rotate at all under prefers-reduced-motion.
+function setUpRotatingHeader(root, itemSelector = ".rotatorItem", activeClass = "rotatorActive", interval = 5000) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return;
+
+    $(root).each(function () {
+        var rotator = $(this);
+        var items = rotator.find(itemSelector);
+        if (items.length < 2)
+            return;
+
+        var iCur = Math.max(0, items.index(items.filter("." + activeClass).first()));
+        items.removeClass(activeClass).eq(iCur).addClass(activeClass);
+
+        var paused = false;
+        rotator.on("mouseenter focusin", function () { paused = true; })
+            .on("mouseleave focusout", function () { paused = false; });
+
+        setInterval(function () {
+            if (paused || document.hidden)
+                return;
+            items.eq(iCur).removeClass(activeClass);
+            iCur = (iCur + 1) % items.length;
+            items.eq(iCur).addClass(activeClass);
+        }, interval);
     });
 }

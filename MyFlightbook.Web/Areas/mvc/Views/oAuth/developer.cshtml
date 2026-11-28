@@ -88,6 +88,44 @@
         });
     }
 
+    function promoPost(action, params) {
+        $.ajax({
+            url: action,
+            type: "POST", data: JSON.stringify(params), dataType: "text", contentType: "application/json",
+            error: function (xhr) { window.alert(xhr.responseText); },
+            success: function () { window.location.reload(); }
+        });
+    }
+
+    function submitPromo(sender) {
+        var block = $(sender).closest(".promoBlock");
+        promoPost('@Url.Action("SubmitPromotion", "OAuth")', {
+            clientID: block.data("client"),
+            headline: block.find("input[name='promoHeadline']").val(),
+            description: block.find("textarea[name='promoDescription']").val(),
+            targetHREF: block.find("input[name='promoTarget']").val()
+        });
+    }
+
+    function unlistPromo(sender) {
+        if (confirm("Remove this client from the partner gallery?  (You can submit a new listing at any time.)"))
+            promoPost('@Url.Action("UnlistPromotion", "OAuth")', { clientID: $(sender).closest(".promoBlock").data("client") });
+    }
+
+    function approvePromo(sender) {
+        promoPost('@Url.Action("ApprovePromotion", "OAuth")', { clientID: $(sender).closest(".promoBlock").data("client") });
+    }
+
+    function rejectPromo(sender) {
+        var block = $(sender).closest(".promoBlock");
+        var reason = block.find("textarea[name='rejectReason']").val();
+        if (!reason || !reason.trim()) {
+            window.alert("Please say why, so the partner can fix it.");
+            return;
+        }
+        promoPost('@Url.Action("RejectPromotion", "OAuth")', { clientID: block.data("client"), reason: reason });
+    }
+
     function togglePassword(f) {
         $("#txtSecret").prop("disabled", f);
         $("#txtSecret").val(f ? "(ignored)" : "");
@@ -95,7 +133,7 @@
 </script>
 <h2>Source code</h2>
 <p>@Branding.ReBrand("%APP_NAME% is now open source.")   Please visit <a href="https://github.com/ericberman" target="_blank">GitHub</a> if you are interested.</p>
-<p>There are 4 projects there:</p>
+<p>There are 3 projects there:</p>
 <ul>
     <li><a href="https://github.com/ericberman/MyFlightbookWeb" target="_blank">MyFlightbookWeb</a> has the code for the website, which backs the mobile apps.  This is where the real database lives and where all the main logic lies.</li>
     <li><a href="https://github.com/ericberman/MyFlightbookAndroid" target="_blank">MyFlightbookAndroid</a> has the code for the Android app.</li>
@@ -162,6 +200,10 @@
             }
         </div>
     </div>
+    if (AdminMode)
+    {
+        <div><a href="#partnerReview">Review gallery submissions</a></div>
+    }
     <h2>Your oAuth clients:</h2>
     if (ownedClients.Any())
     {
@@ -259,6 +301,128 @@
                 }
             </tbody>
         </table>
+        <style type="text/css">
+            .promoBlock { margin: 10px 0; padding: 10px; }
+            .promoBlock textarea, .promoBlock input[type='text'] { width: 40em; max-width: 100%; }
+            .promoCompare { display: flex; flex-wrap: wrap; gap: 20px; }
+            .promoCompare > div { flex: 1; min-width: 280px; }
+            .promoText { white-space: pre-line; }
+        </style>
+        if (AdminMode)
+        {
+            IEnumerable<MFBOauth2Client> pendingReview = ownedClients.Where(c => c.PromoStatus == PromoStatus.Pending);
+            IEnumerable<MFBOauth2Client> listed = ownedClients.Where(c => c.PromoLive != null);
+            <h2 id="partnerReview">Partner gallery: pending review (@pendingReview.Count())</h2>
+            foreach (MFBOauth2Client client in pendingReview)
+            {
+                <div class="promoBlock calloutBackground shadowed" data-client="@client.ClientIdentifier">
+                    <div>
+                        <img style="height: 48px; vertical-align: middle;" src="@($"~/mvc/oAuth/ViewOAuthLogo?clientID={WebUtility.UrlEncode(client.ClientIdentifier)}".ToAbsolute())" />
+                        <span class="b">@client.ClientName</span> (@client.ClientIdentifier) - @client.OwningUser
+                        @if ((client.Logo?.Length ?? 0) == 0)
+                        {
+                            <span class="error">No logo - won't be listed even if approved.</span>
+                        }
+                    </div>
+                    <div class="promoCompare">
+                        <div>
+                            <h3>Currently live</h3>
+                            @if (client.PromoLive == null)
+                            {
+                                <div>(none)</div>
+                            }
+                            else
+                            {
+                                <div class="b">@client.PromoLive.Headline</div>
+                                <div class="promoText">@client.PromoLive.Description</div>
+                                <div><a href="@client.PromoLive.TargetHREF" target="_blank" rel="noopener">@client.PromoLive.TargetHREF</a></div>
+                            }
+                        </div>
+                        <div>
+                            <h3>Submitted @(client.PromoPending.SubmittedUtc?.ToString("d", CultureInfo.CurrentCulture) ?? string.Empty)</h3>
+                            <div class="b">@client.PromoPending.Headline</div>
+                            <div class="promoText">@client.PromoPending.Description</div>
+                            <div><a href="@client.PromoPending.TargetHREF" target="_blank" rel="noopener">@client.PromoPending.TargetHREF</a></div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 8px;">
+                        <button type="button" onclick="approvePromo(this);">Approve</button>
+                    </div>
+                    <div style="margin-top: 8px;">
+                        <textarea name="rejectReason" rows="2" placeholder="Reason for rejection (sent to the partner)"></textarea>
+                        <div><button type="button" onclick="rejectPromo(this);">Reject</button></div>
+                    </div>
+                </div>
+            }
+            <h2>Application gallery: listed (@listed.Count(c => c.IsListed) of @OAuth2AuthorizationServer.MinPartnersForGallery needed to go live)</h2>
+            <p><a href="@("~/mvc/pub/AppGallery".ToAbsolute())" target="_blank">View the gallery</a></p>
+            <ul>
+                @foreach (MFBOauth2Client client in listed)
+                {
+                    <li class="promoBlock" style="padding: 2px;" data-client="@client.ClientIdentifier">
+                        <span class="b">@client.ClientName</span>: @client.PromoLive.Headline
+                        @if (!client.IsListed)
+                        {
+                            <span class="error">(no logo - not shown)</span>
+                        }
+                        <a href="#" onclick="unlistPromo(this); return false;">Unlist</a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <h2 id="partnerGallery">Application/Service gallery</h2>
+            <p>@Branding.ReBrand("Want %APP_NAME% users to find your app or service?  Submit a short listing for the gallery.  Listings are reviewed before they appear (and again whenever you change them); your current listing stays up while an edit is reviewed.  A logo (above) is required to appear in the gallery.  Listings are plain text - no HTML.")</p>
+            foreach (MFBOauth2Client client in ownedClients)
+            {
+                PartnerPromotion promoEdit = client.PromoPending ?? client.PromoLive;
+                <div class="promoBlock calloutBackground shadowed" data-client="@client.ClientIdentifier">
+                    <div class="b">@client.ClientName</div>
+                    <div>
+                        @if (client.PromoStatus == PromoStatus.Pending)
+                        {
+                            <span>Your listing is awaiting review. @(client.PromoLive == null ? string.Empty : "Your previous listing remains live in the meantime.")</span>
+                        }
+                        else if (client.PromoStatus == PromoStatus.Rejected)
+                        {
+                            <span class="error">Your last submission wasn't approved: @client.PromoPending.ReviewNote</span>
+                        }
+                        else if (client.IsListed)
+                        {
+                            <span>Listed in the gallery.</span>
+                        }
+                        else if (client.PromoLive != null)
+                        {
+                            <span class="error">Approved, but not shown: please upload a logo.</span>
+                        }
+                        else
+                        {
+                            <span>Not listed.</span>
+                        }
+                    </div>
+                    <table>
+                        <tr class="topAlign">
+                            <td>Headline</td>
+                            <td><input type="text" name="promoHeadline" maxlength="@PartnerPromotion.MaxHeadlineLength" value="@(promoEdit?.Headline ?? string.Empty)" /></td>
+                        </tr>
+                        <tr class="topAlign">
+                            <td>Description</td>
+                            <td><textarea name="promoDescription" rows="5" maxlength="@PartnerPromotion.MaxDescriptionLength">@(promoEdit?.Description ?? string.Empty)</textarea><div class="fineprint">Up to @PartnerPromotion.MaxDescriptionLength characters.  What does your app or service do, and what does it do with your users' @Branding.ReBrand("%APP_NAME%") data?</div></td>
+                        </tr>
+                        <tr class="topAlign">
+                            <td>Link</td>
+                            <td><input type="text" name="promoTarget" placeholder="https://" value="@(promoEdit?.TargetHREF ?? string.Empty)" /></td>
+                        </tr>
+                    </table>
+                    <button type="button" onclick="submitPromo(this);">Submit for review</button>
+                    @if (client.PromoLive != null || client.PromoPending != null)
+                    {
+                        <button type="button" onclick="unlistPromo(this);">Remove from gallery</button>
+                    }
+                </div>
+            }
+        }
     }
     else
     {

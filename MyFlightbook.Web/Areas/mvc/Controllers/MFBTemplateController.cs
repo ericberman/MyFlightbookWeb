@@ -4,6 +4,7 @@ using MyFlightbook.SponsoredAds;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
@@ -341,7 +342,11 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
                 ViewBag.WebinarText = String.Format(CultureInfo.CurrentCulture, "Join \"{0}\" on {1}", (rgLines == null || rgLines.Length == 0) ? string.Empty : rgLines[0], se.LocalStart.ToShortDateString()).Linkify();
                 ViewBag.WebinarDetails = se.Body.Linkify(true);
             }
-            ViewBag.dtYearInReview = DateTime.Now.AddDays(-1).Date;
+            ViewBag.dtYearInReview = DateTime.Now.AddDays(-5).Date;  // Show the year-in-review until the 5th of January, then hide it for the rest of the year.
+
+            // Once the partner gallery is live, the header can promote it with a handful of (randomly chosen) partner logos.  From the in-memory client cache.
+            if (OAuthAuthorizationServer.Code.OAuth2AuthorizationServer.PartnerGalleryIsLive)
+                ViewBag.PartnerLogos = OAuthAuthorizationServer.Code.OAuth2AuthorizationServer.ListedPartners.OrderBy(c => Guid.NewGuid()).Take(OAuthAuthorizationServer.Code.OAuth2AuthorizationServer.MinPartnersForGallery).ToList();
 
             return PartialView("_header");
         }

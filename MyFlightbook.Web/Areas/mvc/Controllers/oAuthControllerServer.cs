@@ -269,6 +269,91 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
             return View("developer");
         }
 
+        #region Partner gallery
+        /// <summary>
+        /// Returns the specified client if the caller owns it or is support; throws otherwise.
+        /// </summary>
+        private MFBOauth2Client ClientForOwnerOrSupport(string clientID)
+        {
+            MFBOauth2Client client = MFBOauth2Client.GetClientByID(clientID)?.FirstOrDefault() ?? throw new InvalidOperationException("No such client");
+            if (User.Identity.Name.CompareCurrentCultureIgnoreCase(client.OwningUser) != 0 && !MyFlightbook.Profile.GetUser(User.Identity.Name).CanSupport)
+                throw new UnauthorizedAccessException("Not authorized to update this client");
+            return client;
+        }
+
+        private static string PromoAsText(PartnerPromotion p)
+        {
+            return p == null ? "(none)" : $"Headline: {p.Headline}\r\nLink: {p.TargetHREF}\r\nDescription:\r\n{p.Description}";
+        }
+
+        private static void NotifyOwner(MFBOauth2Client client, string szSubject, string szBody)
+        {
+            MyFlightbook.Profile pf = MyFlightbook.Profile.GetUser(client.OwningUser);
+            if (!String.IsNullOrEmpty(pf?.Email))
+                util.NotifyUser(Branding.ReBrand(szSubject), Branding.ReBrand(szBody), new System.Net.Mail.MailAddress(pf.Email, pf.UserFullName), false, false);
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateHeaderAntiForgeryToken]
+        public ActionResult SubmitPromotion(string clientID, string headline, string description, string targetHREF)
+        {
+            return SafeOp(() =>
+            {
+                MFBOauth2Client client = ClientForOwnerOrSupport(clientID);
+                client.SubmitPromotion(new PartnerPromotion() { Headline = headline, Description = description, TargetHREF = targetHREF });
+                util.NotifyAdminEvent($"Partner gallery listing submitted: {client.ClientName}",
+                    $"Client: {client.ClientName} ({client.ClientIdentifier}), owner {client.OwningUser}{(client.Logo?.Length > 0 ? string.Empty : " - NO LOGO, won't be listed")}\r\n\r\nSUBMITTED:\r\n{PromoAsText(client.PromoPending)}\r\n\r\nCURRENTLY LIVE:\r\n{PromoAsText(client.PromoLive)}\r\n\r\nReview: {"~/mvc/oAuth?a=1#partnerReview".ToAbsoluteURL(Request)}",
+                    ProfileRoles.maskCanSupport);
+                return new EmptyResult();
+            });
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateHeaderAntiForgeryToken]
+        public ActionResult UnlistPromotion(string clientID)
+        {
+            return SafeOp(() =>
+            {
+                ClientForOwnerOrSupport(clientID).Unlist();
+                return new EmptyResult();
+            });
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateHeaderAntiForgeryToken]
+        public ActionResult ApprovePromotion(string clientID)
+        {
+            return SafeOp(ProfileRoles.maskCanSupport, () =>
+            {
+                MFBOauth2Client client = MFBOauth2Client.GetClientByID(clientID)?.FirstOrDefault() ?? throw new InvalidOperationException("No such client");
+                client.ApprovePromotion();
+                NotifyOwner(client, $"Your %APP_NAME% partner listing for {client.ClientName} is approved",
+                    client.IsListed
+                        ? $"Thanks for working with %APP_NAME%!  Your partner gallery listing for {client.ClientName} has been approved.\r\n\r\n{PromoAsText(client.PromoLive)}"
+                        : $"Thanks for working with %APP_NAME%!  Your partner gallery listing for {client.ClientName} has been approved, but it won't appear in the gallery until you upload a logo for your client on the developer page.\r\n\r\n{PromoAsText(client.PromoLive)}");
+                return new EmptyResult();
+            });
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateHeaderAntiForgeryToken]
+        public ActionResult RejectPromotion(string clientID, string reason)
+        {
+            return SafeOp(ProfileRoles.maskCanSupport, () =>
+            {
+                MFBOauth2Client client = MFBOauth2Client.GetClientByID(clientID)?.FirstOrDefault() ?? throw new InvalidOperationException("No such client");
+                client.RejectPromotion(reason);
+                NotifyOwner(client, $"Your %APP_NAME% partner listing for {client.ClientName}",
+                    $"Thanks for submitting a partner gallery listing for {client.ClientName}.  Unfortunately, it wasn't approved:\r\n\r\n{client.PromoPending.ReviewNote}\r\n\r\nYou can edit and resubmit it on the developer page.{(client.PromoLive == null ? string.Empty : "  Your existing listing is unchanged.")}");
+                return new EmptyResult();
+            });
+        }
+        #endregion
+
         // GET: mvc/oAuth - return the developer page
         [HttpGet]
         public ActionResult Index()

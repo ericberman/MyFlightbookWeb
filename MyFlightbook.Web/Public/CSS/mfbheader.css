@@ -32,7 +32,7 @@
     margin-right: auto;
 }
 
-#headerMobileCrossSell {
+#headerTrusted {
     padding: 3px;
     line-height: 30pt;
     font-family: roboto_bold;
@@ -225,4 +225,33 @@ html[xmlns] #menu-bar {
 
 #menu-bar #tabIDtabAdmin, #areatabAdmin.featureAreaDescriptorIcon {
     background-image: url('../tabimages/AdminTab.png');
+}
+
+.headerPartners {
+    display: inline-block;
+    padding: 3px;
+    line-height: 30pt;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.headerPartners:hover {
+    text-decoration: none;
+}
+
+.headerPartners img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.headerPartners span {
+    vertical-align: middle;
+    margin-left: 4px;
+    font-family: roboto_bold;
+    font-size: 14pt;
+    text-transform: uppercase;
+    color: var(--theme-color);
 }

@@ -19,7 +19,7 @@ namespace Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option or rebuild the Visual Studio project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class oAuth {
@@ -174,6 +174,60 @@ namespace Resources {
         internal static string oAuthRequestedPermissions {
             get {
                 return ResourceManager.GetString("oAuthRequestedPermissions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Integrate with %APP_NAME% and get your app listed here..
+        /// </summary>
+        internal static string PartnerDeveloperGetListedPrompt {
+            get {
+                return ResourceManager.GetString("PartnerDeveloperGetListedPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Learn more ».
+        /// </summary>
+        internal static string PartnerDeveloperLearnMore {
+            get {
+                return ResourceManager.GetString("PartnerDeveloperLearnMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are you a developer?.
+        /// </summary>
+        internal static string PartnerDeveloperPrompt {
+            get {
+                return ResourceManager.GetString("PartnerDeveloperPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All of these apps and services are from independent 3rd-parties; %APP_NAME% does not have a business relationship with them and makes no guarantee or warranty about them..
+        /// </summary>
+        internal static string PartnerPromoDisclaimer {
+            get {
+                return ResourceManager.GetString("PartnerPromoDisclaimer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These apps and services work (with your permission, of course!) with your data from %APP_NAME%, expanding the value and usefulness of your logbook..
+        /// </summary>
+        internal static string PartnerPromoHeader {
+            get {
+                return ResourceManager.GetString("PartnerPromoHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Visit {0} ».
+        /// </summary>
+        internal static string PartnerPromoVisitDeveloper {
+            get {
+                return ResourceManager.GetString("PartnerPromoVisitDeveloper", resourceCulture);
             }
         }
         

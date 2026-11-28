@@ -19,7 +19,7 @@ namespace Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option or rebuild the Visual Studio project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class LocalizedText {
@@ -540,6 +540,15 @@ namespace Resources {
         internal static string AnswerWhyCantEditSims {
             get {
                 return ResourceManager.GetString("AnswerWhyCantEditSims", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apps that work with %APP_NAME%.
+        /// </summary>
+        internal static string AppGalleryTitle {
+            get {
+                return ResourceManager.GetString("AppGalleryTitle", resourceCulture);
             }
         }
         
@@ -2837,38 +2846,20 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to It&apos;s &lt;span style=&quot;font-weight: bold&quot;&gt;free!&lt;/span&gt;.
-        /// </summary>
-        internal static string HeaderDownloadIsFree {
-            get {
-                return ResourceManager.GetString("HeaderDownloadIsFree", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New!.
-        /// </summary>
-        internal static string HeaderDownloadIsNew {
-            get {
-                return ResourceManager.GetString("HeaderDownloadIsNew", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Download %APP_NAME%  for Windows Phone.
-        /// </summary>
-        internal static string HeaderDownloadWP7 {
-            get {
-                return ResourceManager.GetString("HeaderDownloadWP7", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Trusted by pilots since 2006.
         /// </summary>
         internal static string HeaderTrustedByPilots {
             get {
                 return ResourceManager.GetString("HeaderTrustedByPilots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Works with popular aviation apps.
+        /// </summary>
+        internal static string HeaderWorksWithPartners {
+            get {
+                return ResourceManager.GetString("HeaderWorksWithPartners", resourceCulture);
             }
         }
         

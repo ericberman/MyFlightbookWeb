@@ -1,0 +1,85 @@
+﻿@using MyFlightbook
+@using OAuthAuthorizationServer.Code
+@using System.Globalization
+@{
+    Layout = "~/Areas/mvc/Views/Shared/_Layout.cshtml";
+    IEnumerable<MFBOauth2Client> partners = ViewBag.partners;
+}
+<style type="text/css">
+    .partnerGallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 16px;
+        margin: 16px 0;
+    }
+
+    .partnerCard {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        border-radius: 6px;
+    }
+
+    .partnerCardHead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+        .partnerCardHead img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+    .partnerHeadline {
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .partnerDescription {
+        white-space: pre-line;
+        flex-grow: 1;
+    }
+
+    .partnerLink {
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    .partnerGetListed {
+        justify-content: center;
+        text-align: center;
+        border: 2px dashed gray;
+    }
+</style>
+@if (ViewBag.isPreview)
+{
+    <div class="calloutSmall calloutBackground shadowed b">Preview: this page isn't public yet.  It goes live once @OAuth2AuthorizationServer.MinPartnersForGallery partners are listed (currently @partners.Count()).</div>
+}
+<p>@Branding.ReBrand(Resources.oAuth.PartnerPromoHeader)</p>
+<div class="partnerGallery">
+    @foreach (MFBOauth2Client client in partners)
+    {
+        PartnerPromotion promo = client.PromoLive;
+        <div class="partnerCard calloutBackground shadowed">
+            <div class="partnerCardHead">
+                <img src="@($"~/mvc/pub/AppLogo?id={Url.Encode(client.ClientIdentifier)}&v={client.Logo.Length}".ToAbsolute())" alt="@client.ClientName" />
+                <div>
+                    <div class="partnerHeadline">@promo.Headline</div>
+                    <div class="fineprint">@client.ClientName</div>
+                </div>
+            </div>
+            <div class="partnerDescription">@promo.Description</div>
+            <div class="partnerLink"><a href="@promo.TargetHREF" target="_blank" rel="noopener">@String.Format(CultureInfo.CurrentCulture, Resources.oAuth.PartnerPromoVisitDeveloper, client.ClientName)</a></div>
+        </div>
+    }
+    <div class="partnerCard partnerGetListed">
+        <div class="partnerHeadline">@Resources.oAuth.PartnerDeveloperPrompt</div>
+        <p>@Branding.ReBrand(Resources.oAuth.PartnerDeveloperGetListedPrompt)</p>
+        <div class="partnerLink"><a href="@("~/mvc/oAuth".ToAbsolute())">@Resources.oAuth.PartnerDeveloperLearnMore</a></div>
+    </div>
+</div>
+<div class="fineprint">@Branding.ReBrand(Resources.oAuth.PartnerPromoDisclaimer)</div>

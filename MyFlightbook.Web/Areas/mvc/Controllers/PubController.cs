@@ -6,6 +6,7 @@ using MyFlightbook.Geography;
 using MyFlightbook.Image;
 using MyFlightbook.Mapping;
 using MyFlightbook.Telemetry;
+using OAuthAuthorizationServer.Code;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -323,6 +324,37 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
             ViewBag.Columns = KnownColumn.GetKnownColumns();
             return View("flightdatakey");
         }
+
+        #region Partner gallery
+        /// <summary>
+        /// The partner gallery.  404 until there are enough listed partners, except that support can preview it.
+        /// </summary>
+        public ActionResult AppGallery()
+        {
+            bool fIsLive = OAuth2AuthorizationServer.PartnerGalleryIsLive;
+            if (!fIsLive && !(User.Identity.IsAuthenticated && MyFlightbook.Profile.GetUser(User.Identity.Name).CanSupport))
+                return HttpNotFound();
+
+            ViewBag.defaultTab = tabID.tabHome;
+            ViewBag.Title = Branding.ReBrand(Resources.LocalizedText.AppGalleryTitle);
+            ViewBag.isPreview = !fIsLive;
+            ViewBag.partners = OAuth2AuthorizationServer.ListedPartners;
+            return View("appgallery");
+        }
+
+        /// <summary>
+        /// Public logo for a listed partner (the developer-page logo endpoint requires sign-in).  Served from the in-memory client cache.
+        /// </summary>
+        public ActionResult AppLogo(string id)
+        {
+            MFBOauth2Client client = OAuth2AuthorizationServer.RegisteredClient(id);
+            if (client == null || !client.IsListed)
+                return HttpNotFound();
+            Response.Cache.SetCacheability(HttpCacheability.Public);
+            Response.Cache.SetMaxAge(TimeSpan.FromDays(1));
+            return File(client.Logo, "image/png");
+        }
+        #endregion
 
         public ActionResult About()
         {

@@ -168,4 +168,22 @@
   <data name="oAuthRedirect" xml:space="preserve">
     <value>When you approve or deny this request, you will be redirected to the following domain; ensure that this is what you expect:</value>
   </data>
+  <data name="PartnerPromoHeader" xml:space="preserve">
+    <value>These apps and services work (with your permission, of course!) with your data from %APP_NAME%, expanding the value and usefulness of your logbook.</value>
+  </data>
+  <data name="PartnerDeveloperPrompt" xml:space="preserve">
+    <value>Are you a developer?</value>
+  </data>
+  <data name="PartnerDeveloperGetListedPrompt" xml:space="preserve">
+    <value>Integrate with %APP_NAME% and get your app listed here.</value>
+  </data>
+  <data name="PartnerDeveloperLearnMore" xml:space="preserve">
+    <value>Learn more »</value>
+  </data>
+  <data name="PartnerPromoVisitDeveloper" xml:space="preserve">
+    <value>Visit {0} »</value>
+  </data>
+  <data name="PartnerPromoDisclaimer" xml:space="preserve">
+    <value>All of these apps and services are from independent 3rd-parties; %APP_NAME% does not have a business relationship with them and makes no guarantee or warranty about them.</value>
+  </data>
 </root>

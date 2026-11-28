@@ -2,6 +2,7 @@
 using MyFlightbook.OAuth;
 using MyFlightbook.OAuth.Server;
 using MySql.Data.MySqlClient;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -41,6 +42,19 @@ namespace OAuthAuthorizationServer.Code
 
         private MFBOauth2Client(MySqlDataReader dr) : this((string)dr["ClientID"], (string)dr["ClientSecret"], (string)dr["Callback"], (string)dr["ClientName"], (string)dr["Scopes"], (string)dr["owningUserName"], (ClientType)util.ReadNullableField(dr, "ClientType", 0), (byte[])util.ReadNullableField(dr, "logo", null))
         {
+            // Promotion columns are read defensively: this constructor feeds the OAuth server's client cache, so a bad blob
+            // (or the columns not existing yet) must never keep clients from loading.
+            try
+            {
+                PromoLive = PartnerPromotion.FromJSON(util.ReadNullableField(dr, "promoLive", null) as string);
+                PromoPending = PartnerPromotion.FromJSON(util.ReadNullableField(dr, "promoPending", null) as string);
+                PromoStatus = (PromoStatus)Convert.ToInt32(util.ReadNullableField(dr, "promoStatus", 0), CultureInfo.InvariantCulture);
+            }
+            catch (Exception ex) when (ex is IndexOutOfRangeException || ex is InvalidCastException || ex is FormatException)
+            {
+                PromoLive = PromoPending = null;
+                PromoStatus = PromoStatus.None;
+            }
         }
 
         /// <summary>
@@ -134,7 +148,7 @@ namespace OAuthAuthorizationServer.Code
         public void Commit()
         {
             Validate(); // will throw an exception as appropriate
-            // NOT "REPLACE INTO": that deletes and re-inserts the row, which would wipe any column not listed here
+            // NOT "REPLACE INTO": that deletes and re-inserts the row, which would wipe any column not listed here (e.g., the partner promotion)
             DBHelper dbh = new DBHelper(@"INSERT INTO allowedoauthclients SET ClientID=?id, ClientSecret=?secret, CallBack=?callback, ClientName=?name, Scopes=?scopes, owningUserName=?user, ClientType=?clientType, logo=?logo
                 ON DUPLICATE KEY UPDATE ClientSecret=?secret, CallBack=?callback, ClientName=?name, Scopes=?scopes, owningUserName=?user, ClientType=?clientType, logo=?logo");
             dbh.DoNonQuery((comm) =>
@@ -171,6 +185,88 @@ namespace OAuthAuthorizationServer.Code
             });
             OAuth2AuthorizationServer.RefreshClients();
         }
+        #region Partner gallery promotion
+        private void CommitPromotion()
+        {
+            new DBHelper("UPDATE allowedoauthclients SET promoLive=?live, promoPending=?pending, promoStatus=?status WHERE ClientID=?id").DoNonQuery((comm) =>
+            {
+                comm.Parameters.AddWithValue("live", (object)PromoLive?.ToJSON() ?? DBNull.Value);
+                comm.Parameters.AddWithValue("pending", (object)PromoPending?.ToJSON() ?? DBNull.Value);
+                comm.Parameters.AddWithValue("status", (int)PromoStatus);
+                comm.Parameters.AddWithValue("id", ClientIdentifier);
+            });
+            OAuth2AuthorizationServer.RefreshClients();
+        }
+
+        /// <summary>
+        /// Submits a new or edited promotion for review.  Any existing live promotion stays live until this one is approved.
+        /// </summary>
+        public void SubmitPromotion(PartnerPromotion promo)
+        {
+            if (promo == null)
+                throw new ArgumentNullException(nameof(promo));
+            promo.Validate();   // throws as appropriate
+            promo.SubmittedUtc = DateTime.UtcNow;
+            promo.ReviewNote = null;
+            PromoPending = promo;
+            PromoStatus = PromoStatus.Pending;
+            CommitPromotion();
+        }
+
+        /// <summary>
+        /// Approves the pending promotion, replacing the live one.
+        /// </summary>
+        public void ApprovePromotion()
+        {
+            if (PromoPending == null)
+                throw new InvalidOperationException("No pending promotion to approve");
+            PromoPending.ReviewNote = null;
+            PromoLive = PromoPending;
+            PromoPending = null;
+            PromoStatus = PromoStatus.None;
+            CommitPromotion();
+        }
+
+        /// <summary>
+        /// Rejects the pending promotion.  It's kept (with the note) so that the partner can see why and fix it; the live promotion, if any, is unaffected.
+        /// </summary>
+        public void RejectPromotion(string reviewNote)
+        {
+            if (PromoPending == null)
+                throw new InvalidOperationException("No pending promotion to reject");
+            PromoPending.ReviewNote = (reviewNote ?? string.Empty).Trim().LimitTo(1000);
+            PromoStatus = PromoStatus.Rejected;
+            CommitPromotion();
+        }
+
+        /// <summary>
+        /// Removes the client from the gallery altogether (live and pending).  No review needed.
+        /// </summary>
+        public void Unlist()
+        {
+            PromoLive = PromoPending = null;
+            PromoStatus = PromoStatus.None;
+            CommitPromotion();
+        }
+
+        /// <summary>
+        /// The approved promotion that the gallery shows, if any.
+        /// </summary>
+        public PartnerPromotion PromoLive { get; private set; }
+
+        /// <summary>
+        /// A submitted (or rejected) promotion awaiting action
+        /// </summary>
+        public PartnerPromotion PromoPending { get; private set; }
+
+        public PromoStatus PromoStatus { get; private set; }
+
+        /// <summary>
+        /// True if the client appears in the partner gallery: it needs an approved promotion AND a logo.
+        /// </summary>
+        public bool IsListed { get { return PromoLive != null && (Logo?.Length ?? 0) > 0; } }
+        #endregion
+
         #region Properties
         public string ClientIdentifier { get; set; }
         public string ClientName { get; set; }
@@ -238,6 +334,69 @@ namespace OAuthAuthorizationServer.Code
         public static IEnumerable<string> AllowedCallbacksFromString(string sz)
         {
             return sz?.Split(new char[] { charCallBackSeparator, '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+    }
+
+    public enum PromoStatus { None = 0, Pending = 1, Rejected = 2 }
+
+    /// <summary>
+    /// Promotional content for the partner gallery.  Deliberately plain text: it is HTML-encoded on display, never rendered as markup.
+    /// Stored as JSON in allowedoauthclients (promoLive / promoPending), so fields can be added later without a schema change.
+    /// </summary>
+    [Serializable]
+    public class PartnerPromotion
+    {
+        public const int MaxHeadlineLength = 60;
+        public const int MaxDescriptionLength = 400;
+
+        public string Headline { get; set; }
+        public string Description { get; set; }
+        public string TargetHREF { get; set; }
+        public DateTime? SubmittedUtc { get; set; }
+
+        /// <summary>
+        /// Set when a submission is rejected, so the partner can see why.
+        /// </summary>
+        public string ReviewNote { get; set; }
+
+        public void Validate()
+        {
+            Headline = (Headline ?? string.Empty).Trim();
+            Description = (Description ?? string.Empty).Trim().Replace("\r\n", "\n");
+            TargetHREF = (TargetHREF ?? string.Empty).Trim();
+
+            if (Headline.Length == 0)
+                throw new MyFlightbookValidationException("Please provide a headline");
+            if (Headline.Length > MaxHeadlineLength)
+                throw new MyFlightbookValidationException($"Headline is limited to {MaxHeadlineLength} characters");
+            if (Description.Length == 0)
+                throw new MyFlightbookValidationException("Please provide a description");
+            if (Description.Length > MaxDescriptionLength)
+                throw new MyFlightbookValidationException($"Description is limited to {MaxDescriptionLength} characters");
+            if (!Uri.TryCreate(TargetHREF, UriKind.Absolute, out Uri uri) || uri.Scheme != Uri.UriSchemeHttps || TargetHREF.Length > 1024)
+                throw new MyFlightbookValidationException("The link must be a valid https URL");
+        }
+
+        public string ToJSON()
+        {
+            return JsonConvert.SerializeObject(this, new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore });
+        }
+
+        /// <summary>
+        /// Never throws; returns null for empty or unreadable JSON.
+        /// </summary>
+        public static PartnerPromotion FromJSON(string szJSON)
+        {
+            if (String.IsNullOrWhiteSpace(szJSON))
+                return null;
+            try
+            {
+                return JsonConvert.DeserializeObject<PartnerPromotion>(szJSON);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
         }
     }
 
@@ -368,6 +527,40 @@ GROUP BY clientID;");
         public static void RefreshClients()
         {
             _lstClients = new List<MFBOauth2Client>(MFBOauth2Client.GetAvailableClients());
+        }
+
+        /// <summary>
+        /// Minimum number of listed partners before the gallery (and its header promotion) goes public.
+        /// </summary>
+        public const int MinPartnersForGallery = 5;
+
+        private static uint StableHash(string sz)
+        {
+            uint h = 2166136261;    // FNV-1a; String.GetHashCode isn't guaranteed stable across processes
+            foreach (char c in sz ?? string.Empty)
+                h = (h ^ c) * 16777619;
+            return h;
+        }
+
+        /// <summary>
+        /// Clients that appear in the partner gallery, in an order that's shuffled daily (so nobody is always first) but stable within a day.
+        /// Comes from the in-memory client cache - no database hit.
+        /// </summary>
+        public static IEnumerable<MFBOauth2Client> ListedPartners
+        {
+            get
+            {
+                string szDay = DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+                return _lstClients.Where(c => c.IsListed).OrderBy(c => StableHash(szDay + c.ClientIdentifier)).ToList();
+            }
+        }
+
+        /// <summary>
+        /// Is the partner gallery public yet?
+        /// </summary>
+        public static bool PartnerGalleryIsLive
+        {
+            get { return _lstClients.Count(c => c.IsListed) >= MinPartnersForGallery; }
         }
 
         /// <summary>
