@@ -1,5 +1,6 @@
 ﻿using MyFlightbook.AircraftSupport.Maintenance;
 using MyFlightbook.AircraftSupport.Maintenance.MyTailLog;
+using MyFlightbook.SharedUtility.EventRecorder;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -202,7 +203,15 @@ namespace MyFlightbook.OAuth.MyTailLog
             Profile pf = Profile.GetUser(userName);
             if (!pf.PreferenceExists(ExternalMaintenanceSourceID.MyTailLog.TokenPreferenceKey()))
                 throw new UnauthorizedAccessException($"User {userName} is not authorized on MyTailLog");
-            _ = await RefreshAsNeeded(userName);
+            try
+            {
+                _ = await RefreshAsNeeded(userName);
+            }
+            catch (Exception e) when (e.IsNonFatal())
+            {
+                util.NotifyAdminEvent("Error in UpdateHighWaterForAircraft", $"Refreshing for user {userName} - skipping\r\n\r\n{e.Message}\r\n\r\n{(e.InnerException?.Message ?? "(no inner exception)")}", ProfileRoles.maskSiteAdminOnly);
+                return false;
+            }
 
             foreach (ExternalMaintenanceRecord emr in ExternalMaintenanceRecord.GetExternalMaintenanceRecords(idAircraft))
             {
