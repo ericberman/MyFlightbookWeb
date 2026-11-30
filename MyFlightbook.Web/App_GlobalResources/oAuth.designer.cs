@@ -205,6 +205,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to App Gallery.
+        /// </summary>
+        internal static string PartnerGallery {
+            get {
+                return ResourceManager.GetString("PartnerGallery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to All of these apps and services are from independent 3rd-parties; %APP_NAME% does not have a business relationship with them and makes no guarantee or warranty about them..
         /// </summary>
         internal static string PartnerPromoDisclaimer {

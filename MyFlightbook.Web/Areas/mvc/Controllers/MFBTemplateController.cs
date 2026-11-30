@@ -285,6 +285,10 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
                 bl.LinkRef = FixLink(bl.LinkRef);
                 bl.ImageRef = FixLink(bl.ImageRef);
             }
+
+            if (OAuthAuthorizationServer.Code.OAuth2AuthorizationServer.PartnerGalleryIsLive)
+                ViewBag.PartnerLogos = OAuthAuthorizationServer.Code.OAuth2AuthorizationServer.ListedPartners.OrderBy(c => Guid.NewGuid()).Take(OAuthAuthorizationServer.Code.OAuth2AuthorizationServer.MinPartnersForGallery).ToList();
+
             return PartialView(IsMobileSession() ? "_footermobile" : "_footer");
         }
 
@@ -331,9 +335,7 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
             ScheduledEvent se = (ScheduledEvent) util.GlobalCache.Get(webinarKey);
             if (se == null)
             {
-                se = ScheduledEvent.AppointmentByID("00000000-fe32-5932-bef8-000000000001", TimeZoneInfo.Utc);
-                if (se == null)
-                    se = new ScheduledEvent() { EndUtc = DateTime.Now.AddDays(-2) };
+                se = ScheduledEvent.AppointmentByID("00000000-fe32-5932-bef8-000000000001", TimeZoneInfo.Utc) ?? new ScheduledEvent() { EndUtc = DateTime.Now.AddDays(-2) };
                 util.GlobalCache.Set(webinarKey, se, DateTimeOffset.UtcNow.AddMinutes(15));
             }
             if (se != null && DateTime.UtcNow.CompareTo(se.EndUtc) < 0)

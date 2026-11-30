@@ -53,6 +53,11 @@
                         <a href="@ViewBag.FooterLinks[MyFlightbook.Brand.FooterLinkKey.RSS].LinkRef">@ViewBag.FooterLinks[MyFlightbook.Brand.FooterLinkKey.RSS].Name</a>
                     </li>
                 }
+                IEnumerable<OAuthAuthorizationServer.Code.MFBOauth2Client> partnerLogos = ViewBag.PartnerLogos;
+                if (partnerLogos != null && partnerLogos.Any())
+                {
+                    <li><a href="@("~/mvc/pub/AppGallery".ToAbsolute())">@Resources.oAuth.PartnerGallery</a></li>
+                }
             }
         </ul>
     </div>

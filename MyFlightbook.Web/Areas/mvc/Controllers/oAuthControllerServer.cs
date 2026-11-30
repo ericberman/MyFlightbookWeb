@@ -217,7 +217,7 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
         [Authorize]
         public ActionResult ViewOAuthLogo(string clientID)
         {
-            MFBOauth2Client client = MFBOauth2Client.GetClientByID(clientID)?.FirstOrDefault();
+            MFBOauth2Client client = OAuth2AuthorizationServer.RegisteredClient(clientID);
             return (client?.Logo != null && client.Logo.Length > 0) ? (ActionResult)File(client.Logo, "image/png") : Redirect("~/images/1x1.png");
         }
 

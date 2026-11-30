@@ -186,4 +186,7 @@
   <data name="PartnerPromoDisclaimer" xml:space="preserve">
     <value>All of these apps and services are from independent 3rd-parties; %APP_NAME% does not have a business relationship with them and makes no guarantee or warranty about them.</value>
   </data>
+  <data name="PartnerGallery" xml:space="preserve">
+    <value>App Gallery</value>
+  </data>
 </root>
