@@ -16,7 +16,7 @@
             @if (m_pf.PreferenceExists(ExternalMaintenanceSourceID.MyTailLog.TokenPreferenceKey()))
             {
                 <p>@Branding.ReBrand(Resources.Preferences.ExternalMaintenanceMyTailLogAuthed)</p>
-                <a href="@Url.Action("MyTailLogRevoke", "oAuth")">@Branding.ReBrand(Resources.Preferences.ExternalMaintenanceDeAuthorizeTachTime)</a>
+                <a href="@Url.Action("MyTailLogRevoke", "oAuth")">@Branding.ReBrand(Resources.Preferences.ExternalMaintenanceDeAuthorizeMyTailLog)</a>
             }
             else
             {
