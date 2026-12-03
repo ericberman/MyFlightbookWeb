@@ -4403,18 +4403,17 @@ WHERE f1.username = ?uName ");
 
             FlightResult fr = FlightResultManager.FlightResultManagerForUser(szUser).ResultsForQuery(fq);  // get any cached results - very likely this avoids a database hit.
 
-            SortDirection curSortDir = fr.CurrentSortDir;
-            string curSortKey = fr.CurrentSortKey;
-            fr.SortFlights("Date", SortDirection.Ascending);
-
+            // NOTE: fr is a shared, cached object (and this is reachable from public pages), so we must NOT sort it in place:
+            // concurrent in-place sorts of the same List<T> corrupt each other and throw "IComparer.Compare() method returns inconsistent results".
+            // Instead, copy, filter, and sort the copy.
             // Visited airports must in a real aircraft and have some logged time.
             // We don't do this in the query partly so that we don't muck with the caching, but also so that we don't muck with the query.  E.g., if the query requires IMC and PIC, then if we put "PIC OR SIC OR Dual", we'd be changing the conjunction and the overall query semantics.
             // Issue #1515: if the query is for ONLY sims, then include only sims, else include only real aircraft, since sims don't visit airports.
             bool fOnlySims = fq.AircraftInstanceTypes == FlightQuery.AircraftInstanceRestriction.TrainingOnly;
             List<LogbookEntryDisplay> lstFlights = new List<LogbookEntryDisplay>(fr.Flights);
             lstFlights.RemoveAll(le => (!fOnlySims ^ le.InstanceType == AircraftInstanceTypes.RealAircraft) || le.TotalFlightTime + le.PIC + le.SIC + le.CFI + le.Dual <= 0.0M || string.IsNullOrEmpty(le.Route));
+            lstFlights.Sort((l1, l2) => LogbookEntryCore.CompareFlights(l1, l2, "Date", SortDirection.Ascending));
 
-            fr.SortFlights(curSortKey, curSortDir); // restore sort
             return lstFlights;
         }
 
