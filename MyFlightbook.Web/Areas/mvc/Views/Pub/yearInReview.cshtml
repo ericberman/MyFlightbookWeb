@@ -16,7 +16,7 @@
     IEnumerable<IAirportVisitor> rgPotentialVisits = LogbookEntryDisplay.GetPotentialVisitsForQuery(szUser, fq);
     IEnumerable<VisitedAirport> rgva = VisitedAirport.VisitedAirportsFromVisitors(rgPotentialVisits);
     IEnumerable<VisitedRegion> regions = VisitedAirport.VisitedCountriesAndAdmins(rgva);
-    VisitedLocations locations = new VisitedLocations(VisitedAirport.VisitedAirportsFromVisitors(LogbookEntryDisplay.GetPotentialVisitsForQuery(szUser, fq)));
+    VisitedLocations locations = new VisitedLocations(rgva);
     // GoogleMap map = new GoogleMap("divMapVisited", GMap_Mode.Dynamic) { Airports = AirportList.PathsForAirportVisits(rgPotentialVisits, new AirportList(rgva), true) };
     // map.Options.fShowRoute = true;
 
