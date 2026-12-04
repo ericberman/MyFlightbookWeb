@@ -220,7 +220,7 @@
     <value>La ligne du vol a été modifiée depuis la signature; la signature n'est plus valable.</value>
   </data>
   <data name="FlightSignatureTemplate" xml:space="preserve">
-    <value>Signé le {0} par {1} (Certificat #{2}, fin de validité {3})</value>
+    <value>Signé le {0} (UTC) par {1} (Certificat #{2}, fin de validité {3})</value>
     <comment>Par ex; : "Signé le {date} par {Nom de l'instructeur} (Instructeur #1234, fin de validité  22 mars, 2013)"</comment>
   </data>
   <data name="errSignNotAuthorized" xml:space="preserve">
@@ -353,7 +353,7 @@
     <value>Je certifie que [SIC] a servi de SIC conformément au § 61.159 (c) sur le vol suivant: [Route] le [Date]</value>
   </data>
   <data name="FlightSignatureTemplateNoExpiration" xml:space="preserve">
-    <value>Signé le {0} par {1} (Certificat #{2})</value>
+    <value>Signé le {0} (UTC) par {1} (Certificat #{2})</value>
     <comment>e.g. "Signed on {date} by {CFI Name} (Certificate #1234)"</comment>
   </data>
   <data name="errCertificateExpired" xml:space="preserve">
