@@ -939,7 +939,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Signed on {0} by {1} (Certificate #{2}, Exp./RE {3}).
+        ///   Looks up a localized string similar to Signed on {0} (UTC) by {1} (Certificate #{2}, Exp./RE {3}).
         /// </summary>
         internal static string FlightSignatureTemplate {
             get {
@@ -948,7 +948,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Signed on {0} by {1} (Certificate #{2}).
+        ///   Looks up a localized string similar to Signed on {0} (UTC) by {1} (Certificate #{2}).
         /// </summary>
         internal static string FlightSignatureTemplateNoExpiration {
             get {

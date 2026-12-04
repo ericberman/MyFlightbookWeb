@@ -220,7 +220,7 @@
     <value>Flight has been modified since being signed; signature is no longer valid.</value>
   </data>
   <data name="FlightSignatureTemplate" xml:space="preserve">
-    <value>Signed on {0} by {1} (Certificate #{2}, Exp./RE {3})</value>
+    <value>Signed on {0} (UTC) by {1} (Certificate #{2}, Exp./RE {3})</value>
     <comment>e.g. "Signed on {date} by {CFI Name} (CFI #1234, Expiration Mar 22, 2013)"</comment>
   </data>
   <data name="errSignNotAuthorized" xml:space="preserve">
@@ -431,7 +431,7 @@
     <value>I certify that [SIC] served as an SIC in accordance with § 61.159(c) on the following flight: [Route] on [Date].</value>
   </data>
   <data name="FlightSignatureTemplateNoExpiration" xml:space="preserve">
-    <value>Signed on {0} by {1} (Certificate #{2})</value>
+    <value>Signed on {0} (UTC) by {1} (Certificate #{2})</value>
     <comment>e.g. "Signed on {date} by {CFI Name} (Certificate #1234)"</comment>
   </data>
   <data name="EndorsementsSearchPrompt" xml:space="preserve">
