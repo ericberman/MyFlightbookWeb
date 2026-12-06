@@ -115,7 +115,7 @@ namespace MyFlightbook.Instruction
     /// </summary>
     public static class EndorsementImageScanner
     {
-        private const string DefaultModel = "claude-sonnet-4-5-20250929";
+        private const string DefaultModel = "claude-sonnet-5";
         private const string AnthropicVersion = "2023-06-01";
         private const string MessagesEndpoint = "https://api.anthropic.com/v1/messages";
         private const string ToolName = "record_endorsements";
