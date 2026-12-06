@@ -43,7 +43,7 @@ files directly.
 - `FlightDeckScanClient.cs` - calls the Anthropic Messages API (forced
   tool-use) with the image, using a static shared `HttpClient`. Reads
   `AnthropicApiKey` (required) and `AnthropicScanModel` (optional, defaults
-  to `claude-sonnet-4-5-20250929`) via `LocalConfig.SettingForKey(...)` -
+  to `claude-sonnet-4-6`) via `LocalConfig.SettingForKey(...)` -
   **you need to add an `AnthropicApiKey` row to the `localconfig` DB table**
   before this works (same place your other secrets/keys already live, not
   web.config - see "Where the API key goes" below).
@@ -67,11 +67,11 @@ your other secrets already use). Add them with your own DB client:
 ```sql
 INSERT INTO localconfig (keyName, keyValue) VALUES ('AnthropicApiKey', '<your key from console.anthropic.com>');
 -- optional - only needed if you want something other than the built-in default:
-INSERT INTO localconfig (keyName, keyValue) VALUES ('AnthropicScanModel', 'claude-sonnet-4-5-20250929');
+INSERT INTO localconfig (keyName, keyValue) VALUES ('AnthropicScanModel', 'claude-sonnet-4-6');
 ```
 
 `AnthropicScanModel` is optional; if the row is missing, the code falls back
-to `claude-sonnet-4-5-20250929` already, so you only need it if you want to
+to `claude-sonnet-4-6` already, so you only need it if you want to
 pin a different model later.
 
 ## Changed files

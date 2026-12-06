@@ -25,7 +25,7 @@ namespace MyFlightbook.FlightDeckScan
     /// Configuration (via the existing LocalConfig "localconfig" DB table, same
     /// place other secrets/keys live - NOT web.config):
     ///   AnthropicApiKey    (required) - your key from console.anthropic.com
-    ///   AnthropicScanModel (optional) - defaults to claude-sonnet-4-5-20250929
+    ///   AnthropicScanModel (optional) - defaults to claude-sonnet-4-6
     ///
     /// Note: uses its own static HttpClient rather than MyFlightbook.SharedHttpClient,
     /// since this call needs full async JSON-body handling (auth is x-api-key/
@@ -35,7 +35,7 @@ namespace MyFlightbook.FlightDeckScan
     /// </summary>
     public static class FlightDeckScanClient
     {
-        private const string DefaultModel = "claude-sonnet-4-5-20250929";
+        private const string DefaultModel = "claude-sonnet-4-6";
         private const string AnthropicVersion = "2023-06-01";
         private const string MessagesEndpoint = "https://api.anthropic.com/v1/messages";
 
