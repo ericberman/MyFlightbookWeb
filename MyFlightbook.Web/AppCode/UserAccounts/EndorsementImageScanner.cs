@@ -109,9 +109,11 @@ namespace MyFlightbook.Instruction
     }
 
     /// <summary>
-    /// Sends an endorsement image or PDF to the Anthropic Messages API with a forced tool call, so the response is always an EndorsementScanResult.
+    /// Sends an endorsement image or PDF to the Anthropic Messages API with a strict tool (tool_choice "auto"; the prompt tells the model to
+    /// always call it), so the response is an EndorsementScanResult.
     /// Same configuration as FlightDeckScan (localconfig): AnthropicApiKey (required); AnthropicEndorsementModel (optional), falling back
-    /// to AnthropicScanModel, falling back to a default.
+    /// to AnthropicScanModel, falling back to a default; AnthropicEndorsementThinking (optional), falling back to AnthropicThinking - if set,
+    /// sent as thinking.type ("disabled" turns thinking off on claude-sonnet-5, "between_tools" on claude-sonnet-5-5).
     /// </summary>
     public static class EndorsementImageScanner
     {
@@ -159,6 +161,20 @@ namespace MyFlightbook.Instruction
                 if (String.IsNullOrWhiteSpace(sz))
                     sz = ConfigValue("AnthropicScanModel");
                 return String.IsNullOrWhiteSpace(sz) ? DefaultModel : sz;
+            }
+        }
+
+        /// <summary>
+        /// The thinking type to send, or null to omit the thinking field (model default).  Must match the model - see class comments.
+        /// </summary>
+        private static string ThinkingType
+        {
+            get
+            {
+                string sz = ConfigValue("AnthropicEndorsementThinking");
+                if (String.IsNullOrWhiteSpace(sz))
+                    sz = ConfigValue("AnthropicThinking");
+                return String.IsNullOrWhiteSpace(sz) ? null : sz.Trim();
             }
         }
 
@@ -237,6 +253,7 @@ Other: an endorsement that fits none of the above";
 An image may hold zero, one, or several endorsements (e.g., a logbook page with three instructor sign-offs, or a letter-sized page of endorsements). Report each distinct endorsement as its own item. A non-endorsement document (medical, pilot certificate, logbook pages, test report, course certificate, etc.) is ONE item for the whole document. If the image is neither an endorsement nor a recognizable aviation document (a photo of an airplane, a selfie, a blank page), return an empty items list.
 
 Rules:
+- Always respond by calling the record_endorsements tool exactly once - never reply with plain text. If there is nothing to record, call it with an empty items list.
 - Only report what you can actually read. Never invent names, certificate numbers, dates or regulations. Use null for anything not visible or illegible.
 - Handwriting is common; transcribe your best reading, and lower the confidence when unsure.
 - Dates must be YYYY-MM-DD. If the year is ambiguous or missing, use null.
@@ -294,12 +311,14 @@ Categories (name: what belongs there):
                     ["displayText"] = new JObject { ["type"] = "string", ["description"] = "Text to display, per the rules for this kind of item" },
                     ["confidence"] = new JObject { ["type"] = "number", ["description"] = "0.0-1.0" }
                 },
-                ["required"] = new JArray("category", "title", "regulation", "date", "studentName", "instructorName", "instructorCertificate", "instructorCertificateExpiration", "pageNumber", "rawText", "displayText", "confidence")
+                ["required"] = new JArray("category", "title", "regulation", "date", "studentName", "instructorName", "instructorCertificate", "instructorCertificateExpiration", "pageNumber", "rawText", "displayText", "confidence"),
+                ["additionalProperties"] = false
             };
 
             return new JObject
             {
                 ["name"] = ToolName,
+                ["strict"] = true,   // requires additionalProperties: false on every object; at most 16 nullable (type-array) properties per request
                 ["description"] = "Record each endorsement or document found in the image. Use an empty items list if there are none.",
                 ["input_schema"] = new JObject
                 {
@@ -310,7 +329,7 @@ Categories (name: what belongs there):
                         ["notes"] = StringOrNull("Optional short note about legibility or anything affecting confidence")
                     },
                     ["required"] = new JArray("items", "notes"),
-                ["additionalProperties"] = false
+                    ["additionalProperties"] = false
                 }
             };
         }
@@ -483,7 +502,8 @@ Categories (name: what belongs there):
                 ["max_tokens"] = 8192,
                 ["system"] = SystemPrompt,
                 ["tools"] = new JArray(ToolDefinition()),
-                ["tool_choice"] = new JObject { ["type"] = "tool", ["name"] = ToolName },
+                // Forced tool_choice ("tool"/"any") is rejected by Sonnet 5.5 and later; the strict tool + prompt does the job instead.
+                ["tool_choice"] = new JObject { ["type"] = "auto" },
                 ["messages"] = new JArray(
                     new JObject
                     {
@@ -491,6 +511,10 @@ Categories (name: what belongs there):
                         ["content"] = new JArray(contentBlock, new JObject { ["type"] = "text", ["text"] = szUserText })
                     })
             };
+
+            string szThinking = ThinkingType;
+            if (szThinking != null)
+                requestBody["thinking"] = new JObject { ["type"] = szThinking };
 
             Dictionary<string, string> dictHeaders = new Dictionary<string, string>
             {

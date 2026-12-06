@@ -10,8 +10,11 @@ using Newtonsoft.Json.Linq;
 namespace MyFlightbook.FlightDeckScan
 {
     /// <summary>
-    /// The forced-tool-use schema sent to the Anthropic API, so the model's
-    /// reply is always this exact shape rather than free-form prose. Mirrors
+    /// The strict tool schema sent to the Anthropic API, so the model's
+    /// reply is always this exact shape rather than free-form prose.  "strict"
+    /// guarantees the tool input matches the schema; it requires
+    /// additionalProperties: false on every object, and allows at most 16
+    /// nullable (type-array) properties per request. Mirrors
     /// the field-by-field extraction contract described in FlightDeckScanPrompt.
     /// </summary>
     internal static class FlightDeckScanSchema
@@ -76,13 +79,15 @@ namespace MyFlightbook.FlightDeckScan
             return new JObject
             {
                 ["name"] = ToolName,
+                ["strict"] = true,
                 ["description"] =
                     "Record exactly what is printed on the photographed MCDU/FMC/ACARS flight-log screen. Only report values that are actually visible as text on the screen. Never guess, infer, or fill in a value that is not printed. If a field is blank, shown as dashes (e.g. \"----\", \"-----------\"), or not present on the screen, report it as null.",
                 ["input_schema"] = new JObject
                 {
                     ["type"] = "object",
                     ["properties"] = properties,
-                    ["required"] = required
+                    ["required"] = required,
+                    ["additionalProperties"] = false
                 }
             };
         }

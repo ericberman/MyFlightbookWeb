@@ -18,14 +18,18 @@ using System.Threading.Tasks;
 namespace MyFlightbook.FlightDeckScan
 {
     /// <summary>
-    /// Calls the Anthropic Messages API with a forced tool-use request so the
-    /// response is always the RawExtraction shape, then hands off to
+    /// Calls the Anthropic Messages API with a strict tool (tool_choice "auto"; the
+    /// prompt tells the model to always call it) so the response is the RawExtraction shape, then hands off to
     /// FlightDeckScanNormalizer for the actual date/time interpretation.
     ///
     /// Configuration (via the existing LocalConfig "localconfig" DB table, same
     /// place other secrets/keys live - NOT web.config):
     ///   AnthropicApiKey    (required) - your key from console.anthropic.com
     ///   AnthropicScanModel (optional) - defaults to claude-sonnet-5
+    ///   AnthropicThinking  (optional) - if set, sent as thinking.type.  The value to turn
+    ///                      thinking off depends on the model: "disabled" for claude-sonnet-5,
+    ///                      "between_tools" for claude-sonnet-5-5.  If blank, no thinking
+    ///                      field is sent and the model's default applies (on for Sonnet 5+).
     ///
     /// Note: uses its own static HttpClient rather than MyFlightbook.SharedHttpClient,
     /// since this call needs full async JSON-body handling (auth is x-api-key/
@@ -58,6 +62,22 @@ namespace MyFlightbook.FlightDeckScan
                 catch (KeyNotFoundException)
                 {
                     return DefaultModel;
+                }
+            }
+        }
+
+        private static string ThinkingType
+        {
+            get
+            {
+                try
+                {
+                    string sz = LocalConfig.SettingForKey("AnthropicThinking");
+                    return string.IsNullOrWhiteSpace(sz) ? null : sz.Trim();
+                }
+                catch (KeyNotFoundException)
+                {
+                    return null;
                 }
             }
         }
@@ -98,7 +118,8 @@ namespace MyFlightbook.FlightDeckScan
                 ["max_tokens"] = 1024,
                 ["system"] = FlightDeckScanPrompt.SystemPrompt,
                 ["tools"] = new JArray(FlightDeckScanSchema.BuildToolDefinition()),
-                ["tool_choice"] = new JObject { ["type"] = "tool", ["name"] = FlightDeckScanSchema.ToolName },
+                // Forced tool_choice ("tool"/"any") is rejected by Sonnet 5.5 and later; the strict tool + prompt does the job instead.
+                ["tool_choice"] = new JObject { ["type"] = "auto" },
                 ["messages"] = new JArray(
                     new JObject
                     {
@@ -121,6 +142,10 @@ namespace MyFlightbook.FlightDeckScan
                             })
                     })
             };
+
+            string szThinking = ThinkingType;
+            if (szThinking != null)
+                requestBody["thinking"] = new JObject { ["type"] = szThinking };
 
             using (var request = new HttpRequestMessage(HttpMethod.Post, MessagesEndpoint))
             {

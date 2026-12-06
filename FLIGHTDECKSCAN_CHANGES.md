@@ -40,8 +40,8 @@ files directly.
   `Success: false` + `Error` when nothing could be identified. This is a
   line-by-line port of a Node prototype whose equivalent logic passed 11
   unit tests against your 5 sample images from issue #1577.
-- `FlightDeckScanClient.cs` - calls the Anthropic Messages API (forced
-  tool-use) with the image, using a static shared `HttpClient`. Reads
+- `FlightDeckScanClient.cs` - calls the Anthropic Messages API (strict
+  tool, `tool_choice: auto`) with the image, using a static shared `HttpClient`. Reads
   `AnthropicApiKey` (required) and `AnthropicScanModel` (optional, defaults
   to `claude-sonnet-5`) via `LocalConfig.SettingForKey(...)` -
   **you need to add an `AnthropicApiKey` row to the `localconfig` DB table**
@@ -68,7 +68,21 @@ your other secrets already use). Add them with your own DB client:
 INSERT INTO localconfig (keyName, keyValue) VALUES ('AnthropicApiKey', '<your key from console.anthropic.com>');
 -- optional - only needed if you want something other than the built-in default:
 INSERT INTO localconfig (keyName, keyValue) VALUES ('AnthropicScanModel', 'claude-sonnet-5');
+-- optional - turns off thinking (saves tokens). The value must match the model:
+--   'disabled' for claude-sonnet-5, 'between_tools' for claude-sonnet-5-5.
+INSERT INTO localconfig (keyName, keyValue) VALUES ('AnthropicThinking', 'disabled');
 ```
+
+`AnthropicThinking` is optional; if the row is missing or blank, no `thinking`
+field is sent and the model's default applies (adaptive thinking is on by
+default for Sonnet 5 and later). The endorsement scanner reads
+`AnthropicEndorsementThinking` first, then falls back to `AnthropicThinking`,
+the same way its model setting falls back to `AnthropicScanModel`.
+
+To move to `claude-sonnet-5-5`, update `AnthropicScanModel` and set
+`AnthropicThinking` to `between_tools` together - sending `disabled` to
+Sonnet 5.5 returns a 400. No code change is needed: both scanners already use
+a strict tool with `tool_choice: auto`, which Sonnet 5.5 requires.
 
 `AnthropicScanModel` is optional; if the row is missing, the code falls back
 to `claude-sonnet-5` already, so you only need it if you want to
