@@ -40,7 +40,7 @@ namespace MyFlightbook.Image
         public const string MP4 = ".mp4";
         public const string VidInProgress = ".vid";
         public const string RegExpVideoFileExtensions = "(avi|wmv|mp4|mov|m4v|m2p|mpeg|mpg|hdmov|flv|avchd|mpeg4|m2t|h264|mp3|wav)$";
-        public const string RegExpImageFileExtensions = "(jpg|jpeg|jpe|gif|png|heic)$";
+        public const string RegExpImageFileExtensions = "(jpg|jpeg|jpe|gif|png|heic|webp|avif)$";
 
         /// <summary>
         /// Returns a space-separated list of allowable file extensions for the given image types
@@ -128,7 +128,8 @@ namespace MyFlightbook.Image
   <policy domain=""coder"" rights=""read|write"" pattern=""{JPEG,JPG,JPE}"" />
   <policy domain=""coder"" rights=""read|write"" pattern=""PNG"" />
   <policy domain=""coder"" rights=""read"" pattern=""GIF"" />
-  <policy domain=""coder"" rights=""read"" pattern=""{HEIC,HEIF}"" />
+  <policy domain=""coder"" rights=""read"" pattern=""{HEIC,HEIF,AVIF}"" />
+  <policy domain=""coder"" rights=""read"" pattern=""WEBP"" />
   <policy domain=""resource"" name=""width"" value=""10000"" />
   <policy domain=""resource"" name=""height"" value=""10000"" />
   <policy domain=""resource"" name=""area"" value=""64MP"" />

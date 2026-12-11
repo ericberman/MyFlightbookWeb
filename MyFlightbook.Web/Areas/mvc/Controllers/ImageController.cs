@@ -471,7 +471,13 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
                 if (mfbpb.ImageType == MFBImageInfoBase.ImageFileType.PDF)
                     return File(mfbpb.PostedFile.TempFileName, "application/pdf");
                 else if (mfbpb.ImageType == MFBImageInfoBase.ImageFileType.JPEG)
-                    return File(full != 0 ? mfbpb.PostedFile.CompatibleContentData() : mfbpb.PostedFile.ThumbnailBytes(), "image/jpeg");
+                {
+                    try
+                    {
+                        return File(full != 0 ? mfbpb.PostedFile.CompatibleContentData() : mfbpb.PostedFile.ThumbnailBytes(), "image/jpeg");
+                    }
+                    catch (ImageMagick.MagickException) { }   // e.g., format blocked by security policy or corrupt image - fall through to placeholder
+                }
             }
             return Redirect("~/Images/x.gif");
         }
