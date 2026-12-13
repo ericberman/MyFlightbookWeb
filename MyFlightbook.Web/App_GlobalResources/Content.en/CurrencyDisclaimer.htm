@@ -85,10 +85,10 @@
     currency in that scenario is redundant with passenger currency.
 </p>
 <p>
-    EASA rules also require various ratings to be revalidated.  At the moment, this is not implemented internally, but you can use a custom Deadline to track ratings that require revalidation.  Note that an instrument
-    rating is one that requires revalidation (as opposed to recent flight experience); %APP_NAME% reports any FAA instrument currency by default; this is not suppressed when using EASA/LAPL currency
+    EASA rules also require various ratings to be revalidated.  At the moment, this is not implemented internally.  It is recommended instead to use a <a href="https://%APP_URL%%APP_ROOT%/mvc/prefs?pane=deadlines">custom deadline</a> to track ratings that require revalidation.  Note that an instrument
+    rating is one that requires revalidation (as opposed to recent flight experience); %APP_NAME% reports any FAA instrument currency by default; this is not suppressed when using EASA/LAPL currency. 
 </p>
-<p>If you have a Light Aircraft Pilot License (LAPL-A or LAPL-H), you can now track your currency in %APP_NAME%.  Turn on the option for LAPL currency in Preferences.  Note that if you fall out of currency, you must either have a proficiency check or make up the required time and landings either with dual instruction or "solo under supervision".  To record these:</p>
+<p>If you have a Light Aircraft Pilot License (LAPL-A or LAPL-H), you can now track your currency in %APP_NAME%.  Turn on the option for EASA/LAPL currency in Preferences.  Note that if you fall out of currency, you must either have a proficiency check or make up the required time and landings either with dual instruction or "solo under supervision".  To record these:</p>
 <ul>
     <li>Use the "PIC Proficiency Check (FAR 61.58)" property to indicate the proficiency check</li>
     <li>Log either Dual time (i.e., instruction received) OR use the "Duties of PIC (DPIC)" property to indicate the amount of time under supervised solo and the "Instructor on Board" property to indicate that this time was under the supervision of an instructor.</li>
