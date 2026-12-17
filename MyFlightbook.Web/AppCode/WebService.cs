@@ -896,7 +896,7 @@ namespace MyFlightbook
         }
 
         #region Pending Flights support
-        private static void ValidatePendingFlightForUser(string szUser, PendingFlight pf)
+        private static PendingFlight ValidatePendingFlightForUser(string szUser, PendingFlight pf)
         {
             if (String.IsNullOrEmpty(szUser))
                 throw new UnauthorizedAccessException(Resources.WebService.errFlightNotYours);
@@ -908,7 +908,7 @@ namespace MyFlightbook
             if (pf.User.CompareCurrentCultureIgnoreCase(szUser) != 0)
                 throw new MyFlightbookException(Resources.WebService.errFlightNotYours);
 
-            PendingFlight pfOwned = PendingFlight.PendingFlightsForUser(szUser).FirstOrDefault(pf2 => pf2.PendingID.CompareOrdinal(pf.PendingID) == 0) ?? throw new MyFlightbookException(Resources.WebService.errFlightNotYours);
+            return PendingFlight.PendingFlightsForUser(szUser).FirstOrDefault(pf2 => pf2.PendingID.CompareOrdinal(pf.PendingID) == 0) ?? throw new MyFlightbookException(Resources.WebService.errFlightNotYours);
         }
 
         [WebMethod]
@@ -1001,10 +1001,15 @@ namespace MyFlightbook
                 throw new MyFlightbookException(Resources.WebService.errBadAuth);
 
             // Verify that pending flight exists and is owned by this user
-            ValidatePendingFlightForUser(szUser, pf);
+            PendingFlight pfOwned = ValidatePendingFlightForUser(szUser, pf);
+
+            // Telemetry stored with the pending flight goes into the logbook with it, as it does when a pending flight is committed on the web.
+            // A client need not send it back: if it didn't, use what was stored.
+            if (String.IsNullOrEmpty(pf.FlightData) && !String.IsNullOrEmpty(pfOwned.FlightData))
+                pf.FlightData = pfOwned.FlightData;
 
             EventRecorder.LogCall("CommitPendingFlight - user {user}", szUser);
-            if (pf.FCommit())
+            if (pf.FCommit(!String.IsNullOrEmpty(pf.FlightData)))
                 return PendingFlight.PendingFlightsForUser(szUser).ToArray();
             else
                 throw new MyFlightbookException(pf.ErrorString);
