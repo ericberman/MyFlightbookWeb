@@ -127,7 +127,7 @@ namespace MyFlightbook.Achievements
 
         public override string ToString()
         {
-            return String.Format(CultureInfo.CurrentCulture, "{0}: {1}", LicenseName, String.Join(", ", m_privs));
+            return LicenseKind == LicenseKind.Unknown ? String.Empty : String.Format(CultureInfo.CurrentCulture, "{0}: {1}", LicenseName, String.Join(", ", m_privs));
         }
 
         #region IComparable
@@ -151,14 +151,7 @@ namespace MyFlightbook.Achievements
 
         public override int GetHashCode()
         {
-            unchecked
-            {
-                var hashCode = 55507434;
-                hashCode = hashCode * -1521134295 + EqualityComparer<IEnumerable<string>>.Default.GetHashCode(Privileges);
-                hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(LicenseName);
-                hashCode = hashCode * -1521134295 + LicenseKind.GetHashCode();
-                return hashCode;
-            }
+            return HashCode.Combine(Privileges, LicenseName, LicenseKind);
         }
 
         public static bool operator ==(PilotLicense left, PilotLicense right)
@@ -264,7 +257,14 @@ namespace MyFlightbook.Achievements
         /// <summary>
         /// Level of the rating, for hierarchical ones like PPL/Commercial
         /// </summary>
-        public RatingLevel Level { get; set; } 
+        public RatingLevel Level { get; set; }
+
+        /// <summary>
+        /// If a rating is "hoisted", what was the original checkride?
+        /// </summary>
+        public Checkride OriginalCheckride { get; set; } = null;
+
+        public bool IsSuperceded => OriginalCheckride != null;
         #endregion
 
         public Checkride()
@@ -284,7 +284,23 @@ namespace MyFlightbook.Achievements
 
         public string DisplayString
         {
-            get { return String.Format(CultureInfo.CurrentCulture, "{0}: {1} ({2})", CheckrideType.Name(), LicenseName, Privilege); }
+            get { return LicenseKind == LicenseKind.Unknown ? string.Empty : String.Format(CultureInfo.CurrentCulture, "{0}: {1} ({2})", CheckrideType.Name(), LicenseName, Privilege); }
+        }
+
+        public string OriginalString
+        {
+            get { return OriginalCheckride == null ? string.Empty : $"{OriginalCheckride.LicenseName} ({OriginalCheckride.Privilege})"; }
+        }
+
+        public void SupercedeWith(Checkride crSuperceding)
+        {
+            if (crSuperceding == null)
+                throw new ArgumentNullException(nameof(crSuperceding));
+            OriginalCheckride = new Checkride() { CheckrideType = this.CheckrideType, DateEarned = this.DateEarned, FlightID = this.FlightID, LicenseKind = this.LicenseKind, Privilege = this.Privilege, Level = this.Level, CheckrideProperty = this.CheckrideProperty, EarnedInCatClassID = this.EarnedInCatClassID };
+
+            DateEarned = crSuperceding.DateEarned;
+            FlightID = crSuperceding.FlightID;
+            LicenseKind = crSuperceding.LicenseKind;
         }
 
         #region IComparable
@@ -314,20 +330,17 @@ namespace MyFlightbook.Achievements
 
         public override int GetHashCode()
         {
-            unchecked
-            {
-                var hashCode = -1114257941;
-                hashCode = hashCode * -1521134295 + DateEarned.GetHashCode();
-                hashCode = hashCode * -1521134295 + FlightID.GetHashCode();
-                hashCode = hashCode * -1521134295 + CheckrideType.GetHashCode();
-                hashCode = hashCode * -1521134295 + LicenseKind.GetHashCode();
-                hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(LicenseName);
-                hashCode = hashCode * -1521134295 + CheckrideProperty.GetHashCode();
-                hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Privilege);
-                hashCode = hashCode * -1521134295 + Level.GetHashCode();
-                hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(DisplayString);
-                return hashCode;
-            }
+            HashCode hash = new HashCode();
+            hash.Add(DateEarned);
+            hash.Add(FlightID);
+            hash.Add(CheckrideType);
+            hash.Add(LicenseKind);
+            hash.Add(LicenseName);
+            hash.Add(CheckrideProperty);
+            hash.Add(Privilege);
+            hash.Add(Level);
+            hash.Add(DisplayString);
+            return hash.ToHashCode();
         }
 
         public static bool operator ==(Checkride left, Checkride right)
@@ -624,13 +637,17 @@ namespace MyFlightbook.Achievements
                     foreach (Checkride cr2 in dsource.Values)
                     {
                         if (cr2.EarnedInCatClassID == cr.EarnedInCatClassID && cr2.LicenseKind != LicenseKind.ATP)
-                            cr2.LicenseKind = LicenseKind.ATP;
+                            cr2.SupercedeWith(cr);
                     }
                 }
                 // Issue #1556: 61.167(a)(1): ATP supercedes an instrument rating as well
                 CategoryClass ccATP = CategoryClass.CategoryClassFromID(cr.EarnedInCatClassID);
-                if (dictInstrument.ContainsKey(ccATP.Category))
-                        dictInstrument.Remove(ccATP.Category);
+                if (dictInstrument.TryGetValue(ccATP.Category, out Checkride crInstrument))
+                {
+                    crInstrument.SupercedeWith(cr);
+                    crInstrument.LicenseKind = LicenseKind.Unknown;
+                    dictInstrument.Remove(ccATP.Category);
+                }
             }
 
             // Segregate them into individual lists by license kind
@@ -777,9 +794,18 @@ namespace MyFlightbook.Achievements
             // don't delete
         }
 
+        public Checkride Checkride { get { return m_cr; } }
+
         public override string Name { get { return m_cr.DisplayString; } }
 
         public override string BadgeImageOverlay { get { return "~/images/BadgeOverlays/certificate.png"; } }
+
+        public override int CompareTo(object obj)
+        {
+            CheckrideBadge crb = obj as CheckrideBadge;
+            DateTime badgeDate = crb?.Checkride.OriginalCheckride?.DateEarned ?? crb?.Checkride.DateEarned ?? (obj as Badge).DateEarned;
+            return (Checkride.OriginalCheckride?.DateEarned ?? Checkride.DateEarned).CompareTo(badgeDate);
+        }
 
         protected CheckrideBadge(Checkride cr) : base()
         {

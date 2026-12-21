@@ -805,7 +805,7 @@ namespace MyFlightbook.Achievements
         }
 
         #region IComparable
-        public int CompareTo(object obj)
+        public virtual int CompareTo(object obj)
         {
             if (obj == null)
                 throw new ArgumentNullException(nameof(obj));

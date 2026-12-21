@@ -9,6 +9,8 @@
     <h2>@badgeSet.CategoryName</h2>
     @foreach (Badge b in badgeSet.Badges)
     {
+        CheckrideBadge crb = b as CheckrideBadge;
+        bool isSuperceded = crb?.Checkride?.IsSuperceded ?? false;
         <div class="badgeContainer">
             <div style="position: relative; display: inline;">
                 <img class="badgeImage" src="@VirtualPathUtility.ToAbsolute(b.BadgeImage)" title="@b.BadgeImageAltText" alt="@b.BadgeImageAltText" />
@@ -32,6 +34,20 @@
 
                 }
             </div>
+            @if (isSuperceded)
+            {
+                <div style="font-size: smaller; text-decoration: line-through;">
+                    @(crb?.Checkride?.OriginalString ?? string.Empty)
+                    @if (crb.IDFlightEarned == LogbookEntryBase.idFlightNone || ViewBag.fReadOnly)
+                    {
+                        <div>crb.Checkride.OriginalCheckride.DateEarned.ToShortDateString()</div>
+                    }
+                    else
+                    {
+                <div><a href="@VirtualPathUtility.ToAbsolute(String.Format(CultureInfo.InvariantCulture, "~/mvc/flights/details/{0}", crb.Checkride.OriginalCheckride.FlightID))">@crb.Checkride.OriginalCheckride.DateEarned.ToShortDateString()</a></div>
+                    }
+                </div>
+            }
         </div>
     }
 </div>
