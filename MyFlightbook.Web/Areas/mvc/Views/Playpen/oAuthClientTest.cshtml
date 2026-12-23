@@ -78,12 +78,14 @@
             case "addFlight":
             case "CommitFlightWithOptions":
             case "CreatePendingFlight":
-            case "UpdatePendingFlight":
-            case "CommitPendingFlight":
             case "CheckFlight":
             case "AutofillFlight":
                 $(".detailsSection[name='addFlight']").show();
                 $("#rowAutofillOptions").toggle(sender.value == "AutofillFlight");
+                break;
+            case "UpdatePendingFlight":
+            case "CommitPendingFlight":
+                $(".detailsSection[name='pendingFlight']").show();
                 break;
             case "currency":
             case "VisitedAirports":
@@ -345,6 +347,10 @@
                                 <td><textarea id="txtAutofillOptions" name="options" class="w100" rows="5"></textarea></td>
                             </tr>
                         </table>
+                    </div>
+                    <div class="detailsSection dn" name="pendingFlight">
+                        <div>Pending Flight (JSON-ified):</div>
+                        <div><textarea id="txtPendingFlight" name="pf" class="w100" rows="5"></textarea></div>
                     </div>
                     <div class="detailsSection dn" name="flightID">
                         Flight ID: <input id="decFlightID" name="idFlight" value="0" step="1" type="number" />
