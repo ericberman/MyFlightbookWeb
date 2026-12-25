@@ -1004,7 +1004,7 @@ namespace MyFlightbook
             ValidatePendingFlightForUser(szUser, pf);
 
             EventRecorder.LogCall("CommitPendingFlight - user {user}", szUser);
-            if (pf.FCommit())
+            if (pf.FCommit(!String.IsNullOrEmpty(pf.FlightData)))
                 return PendingFlight.PendingFlightsForUser(szUser).ToArray();
             else
                 throw new MyFlightbookException(pf.ErrorString);
