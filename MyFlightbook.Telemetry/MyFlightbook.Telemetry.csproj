@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="GeoTimeZone" Version="7.0.0" />
-    <PackageReference Include="NodaTime" Version="3.3.7" />
+    <PackageReference Include="NodaTime" Version="3.3.9" />
   </ItemGroup>
 
   <ItemGroup>

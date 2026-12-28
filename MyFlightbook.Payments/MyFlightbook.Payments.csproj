@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Stripe.net" Version="53.2.1" />
+    <PackageReference Include="Stripe.net" Version="53.3.0" />
   </ItemGroup>
 
   <ItemGroup>
