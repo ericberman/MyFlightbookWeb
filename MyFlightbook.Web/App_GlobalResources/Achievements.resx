@@ -509,4 +509,10 @@
   <data name="name2017EclipseChaser" xml:space="preserve">
     <value>2017 Eclipse Chaser</value>
   </data>
+  <data name="RecentAchievementsFurthestSegment" xml:space="preserve">
+    <value>{0:#,##0.0}NM on {1:d}</value>
+  </data>
+  <data name="RecentAchievementsFurthestSegmentTitle" xml:space="preserve">
+    <value>Furthest Flight Segment</value>
+  </data>
 </root>

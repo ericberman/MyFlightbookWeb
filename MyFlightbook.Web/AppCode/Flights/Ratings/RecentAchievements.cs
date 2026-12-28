@@ -214,6 +214,7 @@ namespace MyFlightbook.RatingsProgress
 
         // Furthest flight
         protected double FurthestFlightDistance { get; set; }
+        protected double FurthestSegmentDistance { get; set; }
         
         protected UserAircraft userAircraft {get; private set;}
         // Distinct aircraft/models
@@ -298,6 +299,11 @@ namespace MyFlightbook.RatingsProgress
         protected RecentAchievementMilestone miFurthestFlight { get; set; }
 
         /// <summary>
+        /// Furthest segment (within a single flight)
+        /// </summary>
+        protected RecentAchievementMilestone miFurthestSegment { get; set; }
+
+        /// <summary>
         /// Distinct aircraft flown
         /// </summary>
         protected RecentAchievementMilestone miAircraft { get; set; }
@@ -360,20 +366,21 @@ namespace MyFlightbook.RatingsProgress
             miFlightCount = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFlightsLogged, MilestoneItem.MilestoneType.Count, 1);
             miLongestStreak = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementFlyingStreakTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Time };
             miLongestNoFlyStreak = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsNoFlyingStreakTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Time };
-            miFlyingDates = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFlyingDayCountTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Time }; ;
-            miMostFlightsInDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostFlightsInDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Time }; ;
+            miFlyingDates = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFlyingDayCountTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Time };
+            miMostFlightsInDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostFlightsInDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Time };
             miMostHoursInDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsMostHoursInDayTitle, MilestoneItem.MilestoneType.Time, 2) { Category = RecentAchievementCategory.Time };
-            miMostLandingsInDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostLandingsInDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Time }; ;
-            miLongestFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsLongestFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography }; ;
-            miFurthestFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFurthestFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography }; ;
+            miMostLandingsInDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostLandingsInDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Time };
+            miLongestFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsLongestFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography };
+            miFurthestFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFurthestFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography };
+            miFurthestSegment = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFurthestSegmentTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography };
             miAircraft = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsDistinctAircraftTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Aircraft }; ;
             miModels = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsDistinctModelsTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Aircraft }; ;
-            miAirports = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsVisitedTitle, MilestoneItem.MilestoneType.Count, 1) { QueryLinkTemplate = "~/mvc/Airport/VisitedAirports?fq={0}" , Category = RecentAchievementCategory.Geography }; ;
-            miMostAirportsFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsOnFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography }; ;
-            miCountries = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsCountriesVisited, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography }; ;
-            miAdmin1 = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAdmin1Visited, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography }; ;
-            miMostAirportsDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostAirportsInDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography }; ;
-            miMostCountriesDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostCountriesDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography }; ;
+            miAirports = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsVisitedTitle, MilestoneItem.MilestoneType.Count, 1) { QueryLinkTemplate = "~/mvc/Airport/VisitedAirports?fq={0}" , Category = RecentAchievementCategory.Geography };
+            miMostAirportsFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsOnFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography };
+            miCountries = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsCountriesVisited, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
+            miAdmin1 = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAdmin1Visited, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
+            miMostAirportsDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostAirportsInDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
+            miMostCountriesDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostCountriesDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
             miMostAdmin1sDay = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementMostAdmin1sDayTitle, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
         }
 
@@ -523,6 +530,7 @@ namespace MyFlightbook.RatingsProgress
                     miMostLandingsInDay,
                     miLongestFlight,
                     miFurthestFlight,
+                    miFurthestSegment,
                     miAirports,
                     miMostAirportsFlight,
                     miMostAirportsDay,
@@ -537,6 +545,8 @@ namespace MyFlightbook.RatingsProgress
                 };
 
                 l.RemoveAll(mi => !mi.IsSatisfied);
+                if (miFurthestSegment.IsSatisfied && miFurthestFlight.IsSatisfied && miFurthestSegment.MatchingEventID == miFurthestFlight.MatchingEventID)
+                    l.Remove(miFurthestSegment); // don't show both if they are the same flight.
 
                 return new Collection<MilestoneItem>(l);
             }
@@ -692,6 +702,15 @@ namespace MyFlightbook.RatingsProgress
                 miFurthestFlight.Progress = 1;
                 miFurthestFlight.MatchingEventID = cfr.flightID;
                 miFurthestFlight.MatchingEventText = String.Format(CultureInfo.CurrentCulture, Resources.Achievements.RecentAchievementsFurthestFlight, distance, dtFlight);
+            }
+
+            double segmentDistance = al.MaxSegmentForRoute();
+            if (segmentDistance > FurthestSegmentDistance)
+            {
+                FurthestSegmentDistance = segmentDistance;
+                miFurthestSegment.Progress = 1;
+                miFurthestSegment.MatchingEventID = cfr.flightID;
+                miFurthestSegment.MatchingEventText = String.Format(CultureInfo.CurrentCulture, Resources.Achievements.RecentAchievementsFurthestSegment, segmentDistance, dtFlight);
             }
 
             int cAirportsThisFlight = MatchAirports(al.UniqueAirports, Airports, GeoRegions); // Using the *shared* Airports/GeoRegions, since we want to build that up
