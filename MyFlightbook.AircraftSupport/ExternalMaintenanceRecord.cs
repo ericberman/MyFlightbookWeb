@@ -262,8 +262,15 @@ WHERE COALESCE(t.MaxTach, 0)  > em.highWaterTach
                 ExternalMaintenanceRecord emr = ExternalMaintenanceRecord.FromDataReader(dr);
                 HighWatermarkSet hws = new HighWatermarkSet()
                 {
-                    Hobbs1 = new HighWatermark() { AsOfDate = Convert.ToDateTime(dr["MaxHobbsDate"], CultureInfo.InvariantCulture), FlightID = Convert.ToInt32(dr["MaxHobbsFlightID"], CultureInfo.InvariantCulture), Value = Convert.ToDecimal(dr["MaxHobbs"], CultureInfo.InvariantCulture) },
-                    Tach1 = new HighWatermark() { AsOfDate = Convert.ToDateTime(dr["MaxTachDate"], CultureInfo.InvariantCulture), FlightID = Convert.ToInt32(dr["MaxTachFlightID"], CultureInfo.InvariantCulture), Value = Convert.ToDecimal(dr["MaxTach"], CultureInfo.InvariantCulture) }
+                    Hobbs1 = new HighWatermark() { 
+                        AsOfDate = DateTime.TryParse(dr["MaxHobbsDate"].ToString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out DateTime dtHobbs) ? dtHobbs : DateTime.MinValue, 
+                        FlightID = int.TryParse(dr["MaxHobbsFlightID"].ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int hobbsFlightID) ? hobbsFlightID : 0, 
+                        Value = Convert.ToDecimal(dr["MaxHobbs"], CultureInfo.InvariantCulture)
+                    },
+                    Tach1 = new HighWatermark() { 
+                        AsOfDate = DateTime.TryParse(dr["MaxTachDate"].ToString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out DateTime dtTach) ? dtTach : DateTime.MinValue, 
+                        FlightID = int.TryParse(dr["MaxTachFlightID"].ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int tachFlightID) ? tachFlightID : 0, 
+                        Value = Convert.ToDecimal(dr["MaxTach"], CultureInfo.InvariantCulture) }
                 };
                 _ = await getPusher(id, emr.Username).UpdateHighWaterForAircraft(emr.Username, emr.AircraftID, hws);
             });
