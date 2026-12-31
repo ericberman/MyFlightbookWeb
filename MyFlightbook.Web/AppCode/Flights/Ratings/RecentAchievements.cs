@@ -324,6 +324,11 @@ namespace MyFlightbook.RatingsProgress
         protected RecentAchievementMilestone miMostAirportsFlight { get; set; }
 
         /// <summary>
+        /// Airports that were first visited in the time period
+        /// </summary>
+        protected RecentAchievementMilestone miFirstAirportVisits { get; set; }
+
+        /// <summary>
         /// Countries visited
         /// </summary>
         protected RecentAchievementMilestone miCountries { get; set; }
@@ -355,7 +360,7 @@ namespace MyFlightbook.RatingsProgress
         /// <param name="dtEnd">End date of period</param>
         public RecentAchievements(DateTime dtStart, DateTime dtEnd, string szUser) : base(szUser)
         {
-            User = MyFlightbook.Profile.GetUser(Username);
+            User = Profile.GetUser(Username);
             StartDate = dtStart.Date;
             EndDate = dtEnd.Date;
 
@@ -375,7 +380,8 @@ namespace MyFlightbook.RatingsProgress
             miFurthestSegment = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFurthestSegmentTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography };
             miAircraft = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsDistinctAircraftTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Aircraft }; ;
             miModels = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsDistinctModelsTitle, MilestoneItem.MilestoneType.Count, 1) { Category = RecentAchievementCategory.Aircraft }; ;
-            miAirports = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsVisitedTitle, MilestoneItem.MilestoneType.Count, 1) { QueryLinkTemplate = "~/mvc/Airport/VisitedAirports?fq={0}" , Category = RecentAchievementCategory.Geography };
+            miAirports = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsVisitedTitle, MilestoneItem.MilestoneType.Count, 1) { QueryLinkTemplate = "~/mvc/Airport/VisitedAirports?fq={0}", Category = RecentAchievementCategory.Geography };
+            miFirstAirportVisits = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsFirstVisitsTitle, MilestoneItem.MilestoneType.Count, 1) { QueryLinkTemplate = "~/mvc/Airport/VisitedAirports?fq={0}", Category = RecentAchievementCategory.Geography };
             miMostAirportsFlight = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAirportsOnFlightTitle, MilestoneItem.MilestoneType.AchieveOnce, 1) { Category = RecentAchievementCategory.Geography };
             miCountries = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsCountriesVisited, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
             miAdmin1 = new RecentAchievementMilestone(Resources.Achievements.RecentAchievementsAdmin1Visited, MilestoneItem.MilestoneType.Count, 2) { Category = RecentAchievementCategory.Geography };
@@ -515,6 +521,22 @@ namespace MyFlightbook.RatingsProgress
 
                 miAirports.Query = miFlyingDates.Query; // both use the entire time period.
 
+
+                // First-visits to airports requires a separate visited airport query that ALWAYS covers all time.
+                miFirstAirportVisits.Query = new FlightQuery(Username) { DateRange = FlightQuery.DateRanges.Custom, DateMin = StartDate, DateMax = EndDate };
+                IEnumerable < VisitedAirport> rgva = VisitedAirport.VisitedAirportsFromVisitors(LogbookEntryDisplay.GetPotentialVisitsForQuery(Username));
+                foreach (VisitedAirport va in rgva)
+                {
+                    if (va.EarliestVisitDate.CompareTo(StartDate) >= 0 && va.EarliestVisitDate.CompareTo(EndDate) <= 0)
+                    {
+                        miFirstAirportVisits.AddEvent(1);
+                        if (!AutoDateRange)
+                            foreach (string code in va.AllCodes.SplitCommas())
+                                miFirstAirportVisits.Query.AirportList.Add(code);
+                    }
+                }
+                miFirstAirportVisits.MatchingEventText = String.Format(CultureInfo.CurrentCulture, Resources.Achievements.RecentAchievementsFirstVisits, miFirstAirportVisits.Progress);
+
                 List<MilestoneItem> l = new List<MilestoneItem>()
                 {
                     miHoursLogged,
@@ -534,6 +556,7 @@ namespace MyFlightbook.RatingsProgress
                     miAirports,
                     miMostAirportsFlight,
                     miMostAirportsDay,
+                    miFirstAirportVisits,
                     miCountries,
                     miAdmin1,
                     miMostCountriesDay,

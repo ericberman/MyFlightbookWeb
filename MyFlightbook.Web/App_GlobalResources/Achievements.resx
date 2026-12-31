@@ -515,4 +515,10 @@
   <data name="RecentAchievementsFurthestSegmentTitle" xml:space="preserve">
     <value>Furthest Flight Segment</value>
   </data>
+  <data name="RecentAchievementsFirstVisits" xml:space="preserve">
+    <value>{0:#,##0}</value>
+  </data>
+  <data name="RecentAchievementsFirstVisitsTitle" xml:space="preserve">
+    <value>Airports visited for the first time</value>
+  </data>
 </root>

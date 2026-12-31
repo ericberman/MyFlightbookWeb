@@ -1042,6 +1042,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0:#,##0}.
+        /// </summary>
+        internal static string RecentAchievementsFirstVisits {
+            get {
+                return ResourceManager.GetString("RecentAchievementsFirstVisits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Airports visited for the first time.
+        /// </summary>
+        internal static string RecentAchievementsFirstVisitsTitle {
+            get {
+                return ResourceManager.GetString("RecentAchievementsFirstVisitsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Flights logged.
         /// </summary>
         internal static string RecentAchievementsFlightsLogged {
