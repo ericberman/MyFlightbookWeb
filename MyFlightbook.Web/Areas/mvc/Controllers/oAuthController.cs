@@ -1,8 +1,10 @@
 ﻿using MyFlightbook.AircraftSupport.Maintenance;
 using MyFlightbook.CloudStorage;
+using MyFlightbook.ImportFlights;
 using MyFlightbook.OAuth;
 using MyFlightbook.OAuth.CloudAhoy;
 using MyFlightbook.OAuth.FlightCrewView;
+using MyFlightbook.OAuth.FlightPro;
 using MyFlightbook.OAuth.Leon;
 using MyFlightbook.OAuth.Maintenance;
 using MyFlightbook.OAuth.MyTailLog;
@@ -67,6 +69,50 @@ namespace MyFlightbook.Web.Areas.mvc.Controllers
         public ActionResult ManageFlightCrewView()
         {
             return View("flightcrewviewmanage");
+        }
+        #endregion
+
+        #region IFlightPro
+        [Authorize]
+        public async Task<ActionResult> IFlightproRedir()
+        {
+            Profile pf = MyFlightbook.Profile.GetUser(User.Identity.Name);
+            IAuthorizationState auth = await new IFlightProClient().ConvertToken(String.Format(CultureInfo.InvariantCulture, "https://{0}{1}", Request.Url.Host, "~/mvc/oauth/iflightproredir".ToAbsolute()), Request["code"]);
+            pf.SetPreferenceForKey(IFlightProClient.AccessTokenPrefKey, auth);
+            return Redirect("~/mvc/oauth/ManageIFlightPro");
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> ManageIFlightPro(string action)
+        {
+            if (action.CompareOrdinal("deAuth") == 0)
+            {
+                Profile pf = MyFlightbook.Profile.GetUser(User.Identity.Name);
+                if (pf.PreferenceExists(IFlightProClient.AccessTokenPrefKey))
+                {
+                    try
+                    {
+                        var _ = await new IFlightProClient(pf.GetPreferenceForKey<AuthorizationState>(IFlightProClient.AccessTokenPrefKey)).RevokeTokenBasicAuth();
+                    }
+                    catch (HttpRequestException) { }
+                    pf.SetPreferenceForKey(IFlightProClient.AccessTokenPrefKey, null, true);
+                }
+                return Redirect("ManageIFlightPro");
+            }
+            else if (action.CompareOrdinal("auth") == 0)
+            {
+                new IFlightProClient().Authorize("~/mvc/oauth/iflightproredir".ToAbsoluteURL(Request));
+                return new EmptyResult();
+            }
+            throw new InvalidOperationException("Unknown action: " + action);
+        }
+
+        [Authorize]
+        public ActionResult ManageIFlightPro()
+        {
+            return View("iflightpromanage");
         }
         #endregion
 

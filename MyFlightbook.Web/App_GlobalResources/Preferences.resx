@@ -727,4 +727,25 @@
   <data name="ExternalMaintenanceMyTailLogAuthed" xml:space="preserve">
     <value>You have authorized %APP_NAME% to pull maintenance data from MyTailLog</value>
   </data>
+  <data name="ScheduleServiceIFlightProManage" xml:space="preserve">
+    <value>Configure %APP_NAME% for iFlightPro</value>
+  </data>
+  <data name="ScheduleServiceIFlightProName" xml:space="preserve">
+    <value>iFlight Pro</value>
+  </data>
+  <data name="ScheduleServiceIFlightProAuthorized" xml:space="preserve">
+    <value>You have authorized %APP_NAME% on iFlight Pro</value>
+  </data>
+  <data name="ScheduleServiceIFlightProDeAuth" xml:space="preserve">
+    <value>Deauthorize %APP_NAME% on iFlight Pro</value>
+  </data>
+  <data name="ScheduleServiceIFlightProAuthorize" xml:space="preserve">
+    <value>Authorize %APP_NAME% on iFly Pro</value>
+  </data>
+  <data name="ScheduleServiceIFlightProNotAuthorized" xml:space="preserve">
+    <value>You have not authorized %APP_NAME% to pull flights from iFlight Pro</value>
+  </data>
+  <data name="ScheduleServiceIFlightProDesc" xml:space="preserve">
+    <value>Pull flights from iFlight Pro.  Gates, delays, weather and ATIS for every leg — on your Lock Screen, widget and watch. Your schedule syncs itself, and your family knows when you land.</value>
+  </data>
 </root>

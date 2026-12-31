@@ -1,9 +1,9 @@
 ﻿using MyFlightbook.OAuth.CloudAhoy;
 using MyFlightbook.OAuth.FlightCrewView;
+using MyFlightbook.OAuth.FlightPro;
 using MyFlightbook.OAuth.Leon;
 using MyFlightbook.OAuth.RosterBuster;
 using Newtonsoft.Json;
-using OAuthAuthorizationServer.Code;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -74,7 +74,7 @@ namespace MyFlightbook.OAuth
     /// </summary>
     public class ExternalFlightSource
     {
-        public enum FlightSourceID { CSV, CloudAhoy, RosterBuster, Leon, FlightCrewView }
+        public enum FlightSourceID { CSV, CloudAhoy, RosterBuster, Leon, FlightCrewView, IFlightPro }
 
         #region properties
         /// <summary>
@@ -143,7 +143,11 @@ namespace MyFlightbook.OAuth
             new ExternalFlightSource(FlightSourceID.CloudAhoy, Resources.LogbookEntry.ImportCloudAhoyImport, "~/images/CloudAhoyTrans.png".ToAbsolute(), false,
                 (pf) => pf.CloudAhoyToken != null,
                 (pf) => null,
-                (pf, req) => new CloudAhoyClient(!Branding.CurrentBrand.MatchesHost(req.Url.Host)))
+                (pf, req) => new CloudAhoyClient(!Branding.CurrentBrand.MatchesHost(req.Url.Host))),
+            new ExternalFlightSource(FlightSourceID.IFlightPro, Resources.LogbookEntry.ImportIFlightProImport, "~/images/iflightpro.png".ToAbsolute(), false,
+                (pf) => pf.PreferenceExists(IFlightProClient.AccessTokenPrefKey),
+                (pf) => pf.GetPreferenceForKey<DateTime?>(IFlightProClient.LastAccessPrefKey, null),
+                (pf, req) => new IFlightProClient(pf.GetPreferenceForKey<AuthorizationState>(IFlightProClient.AccessTokenPrefKey)))
         };
 
         /// <summary>

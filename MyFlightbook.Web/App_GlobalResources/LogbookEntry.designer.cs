@@ -19,7 +19,7 @@ namespace Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option or rebuild the Visual Studio project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class LogbookEntry {
@@ -1852,6 +1852,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to refresh access to iFlight Pro.
+        /// </summary>
+        internal static string IFlightProRefreshFailed {
+            get {
+                return ResourceManager.GetString("IFlightProRefreshFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This flight will be ADDED to your logbook..
         /// </summary>
         internal static string ImportAddTooltip {
@@ -2041,6 +2050,15 @@ namespace Resources {
         internal static string ImportIconUpdatedFlight {
             get {
                 return ResourceManager.GetString("ImportIconUpdatedFlight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import from iFlight Pro.
+        /// </summary>
+        internal static string ImportIFlightProImport {
+            get {
+                return ResourceManager.GetString("ImportIFlightProImport", resourceCulture);
             }
         }
         

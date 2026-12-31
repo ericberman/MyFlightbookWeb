@@ -348,6 +348,7 @@
     <Content Include="images\Home\homeLogging.svg" />
     <Content Include="images\Home\homeSharing.svg" />
     <Content Include="images\Home\homeTime.svg" />
+    <Content Include="images\iflightpro.png" />
     <Content Include="images\inop.png" />
     <Content Include="images\invertsel.png" />
     <Content Include="images\LeonLogo.svg" />
@@ -1410,6 +1411,7 @@
     <Content Include="Areas\mvc\Views\Endorsements\_endorsementTemplate.cshtml" />
     <Content Include="Areas\mvc\Views\Aircraft\newModel.cshtml" />
     <Content Include="Areas\mvc\Views\Airport\_visitedMap.cshtml" />
+    <Content Include="Areas\mvc\Views\oAuth\iflightpromanage.cshtml" />
     <None Include="Scripts\jquery-3.7.1.intellisense.js" />
     <Content Include="Scripts\jHtmlArea.ColorPickerMenu.js" />
     <Content Include="Scripts\jHtmlArea.ColorPickerMenu.min.js" />
@@ -1478,6 +1480,7 @@
     <Compile Include="AppCode\Flights\Import\FlicaExport.cs" />
     <Compile Include="AppCode\Flights\Import\FlightCrewView.cs" />
     <Compile Include="AppCode\Flights\Import\ForeFlight.cs" />
+    <Compile Include="AppCode\Flights\Import\IFlightPro.cs" />
     <Compile Include="AppCode\Flights\Import\Leon.cs" />
     <Compile Include="AppCode\Flights\Import\LogTenPro.cs" />
     <Compile Include="AppCode\Flights\Import\MccPilot.cs" />
@@ -1514,6 +1517,7 @@
     <Compile Include="AppCode\oAuthServices\CloudStorage.cs" />
     <Compile Include="AppCode\oAuthServices\ExternalMaintenanceClient.cs" />
     <Compile Include="AppCode\oAuthServices\FlightCrewViewClient.cs" />
+    <Compile Include="AppCode\oAuthServices\IFlightProClient.cs" />
     <Compile Include="AppCode\oAuthServices\LeonClient.cs" />
     <Compile Include="AppCode\oAuthServices\MyTailLogClient.cs" />
     <Compile Include="AppCode\oAuthServices\OAuth2AuthorizationServer.cs" />

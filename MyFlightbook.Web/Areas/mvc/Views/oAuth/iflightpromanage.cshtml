@@ -1,0 +1,33 @@
+﻿@using MyFlightbook.OAuth.FlightPro
+@{
+    ViewBag.Title = Resources.Preferences.ScheduleServiceIFlightProName;
+    Layout = "~/Areas/mvc/Views/Shared/_Layout.cshtml";
+    ViewBag.defaultTab = tabID.tabProfile;
+    MyFlightbook.Profile pf = MyFlightbook.Profile.GetUser(User.Identity.Name);
+}
+<img style="max-width: 2cm; max-height: 2cm; vertical-align:top; margin-right: 3em; margin-bottom: 1em; float:left;" src="@VirtualPathUtility.ToAbsolute("~/images/iflightpro.png")" />
+
+@using (Html.BeginForm("ManageIFlightPro", "oAuth", FormMethod.Post, new { id = "frmDeauth", name = "frmDeauth" }))
+{
+    @Html.AntiForgeryToken();
+    if (pf.PreferenceExists(IFlightProClient.AccessTokenPrefKey))
+    {
+        <h3>@Branding.ReBrand(Resources.Preferences.ScheduleServiceIFlightProAuthorized)</h3>
+        <input type="hidden" value="deAuth" name="action" />
+        <a href="#" onclick="javascript: $('#frmDeauth')[0].submit();">@Branding.ReBrand(Resources.Preferences.ScheduleServiceIFlightProDeAuth)</a>
+    }
+    else
+    {
+        <input type="hidden" value="auth" name="action" />
+        <h3>@Branding.ReBrand(Resources.Preferences.ScheduleServiceIFlightProNotAuthorized)</h3>
+        <a href="#" onclick="javascript: $('#frmDeauth')[0].submit();">@Branding.ReBrand(Resources.Preferences.ScheduleServiceIFlightProAuthorize)</a>
+    }
+}
+<div style="clear: both;">
+    <a class="store" href="https://apps.apple.com/app/apple-store/id6781758602?pt=129049191&amp;ct=web-home&amp;mt=8" target="_blank" rel="noopener">
+        <img loading="lazy" decoding="async" width="300" height="89" src="@("~/images/AppleAppStore.svg".ToAbsolute())" alt="" style="width: 167px; height: 50px;" />
+    </a>
+    <a class="store" href="https://play.google.com/store/apps/details?id=com.iflightdeckpro.flight&amp;utm_source=website&amp;utm_campaign=web-home" target="_blank" rel="noopener">
+        <img loading="lazy" decoding="async" width="300" height="89" src="@("~/images/google-play-badge.svg".ToAbsolute())" alt="" style="width: 167px; height: 50px;" />
+    </a>
+</div>

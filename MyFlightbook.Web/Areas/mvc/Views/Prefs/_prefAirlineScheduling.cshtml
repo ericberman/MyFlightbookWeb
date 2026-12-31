@@ -1,15 +1,15 @@
 ﻿<table style="border-spacing: 10px; border-collapse: separate;">
     <tr>
-        <td style="width:100px; text-align: center;"><img src='@("~/images/flightcrewview.png".ToAbsolute())' /></td>
-        <td style="vertical-align:top">
+        <td style="width:100px; text-align: center;"><img src='@("~/images/flightcrewview.png".ToAbsolute())' style="height: 100px;" /></td>
+        <td class="topAlign">
             <h2>@Resources.Preferences.ScheduleServiceFlightCrewViewName</h2>
             <p>@Resources.Preferences.ScheduleServiceFlightCrewViewDesc</p>
             <a href="@("~/mvc/oauth/ManageFlightCrewView".ToAbsolute())">@Branding.ReBrand(Resources.Preferences.ScheduleServiceFlightCrewViewManage)</a>
         </td>
     </tr>
     <tr>
-        <td style="width:100px; text-align: center;"><img src='@("~/images/LeonLogo.svg".ToAbsolute())' /></td>
-        <td style="vertical-align:top">
+        <td style="width:100px; text-align: center;"><img src='@("~/images/LeonLogo.svg".ToAbsolute())' style="height: 100px;" /></td>
+        <td class="topAlign">
             <h2>@Resources.Preferences.ScheduleServiceLeonName</h2>
             <p>@Resources.Preferences.ScheduleServiceLeonDesc</p>
             <a href="@("~/mvc/oauth/ManageLeon".ToAbsolute())">@Branding.ReBrand(Resources.Preferences.ScheduleServiceLeonManage)</a>
@@ -17,10 +17,18 @@
     </tr>
     <tr>
         <td style="width:100px; text-align: center;"><img style="width:100px" src='@("~/images/rb_logo.png".ToAbsolute())' /></td>
-        <td style="vertical-align:top;">
+        <td class="topAlign">
             <h2>@Resources.Preferences.ScheduleServiceRBName</h2>
             <p>@Resources.Preferences.ScheduleServiceRBDesc</p>
             <a href="@("~/mvc/rbredirect".ToAbsolute())">@Branding.ReBrand(Resources.Preferences.ScheduleServiceRBManage)</a>
+        </td>
+    </tr>
+    <tr>
+        <td style="width:100px; text-align: center;"><img style="width:100px" src='@("~/images/iflightpro.png".ToAbsolute())' /></td>
+        <td class="topAlign">
+            <h2>@Resources.Preferences.ScheduleServiceIFlightProName</h2>
+            <p>@Resources.Preferences.ScheduleServiceIFlightProDesc</p>
+            <a href="@("~/mvc/oAuth/ManageIFlightPro".ToAbsolute())">@Branding.ReBrand(Resources.Preferences.ScheduleServiceIFlightProManage)</a>
         </td>
     </tr>
 </table>

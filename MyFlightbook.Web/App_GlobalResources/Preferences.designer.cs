@@ -19,7 +19,7 @@ namespace Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option or rebuild the Visual Studio project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Web.Application.StronglyTypedResourceProxyBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Preferences {
@@ -1722,6 +1722,69 @@ namespace Resources {
         internal static string ScheduleServiceHeader {
             get {
                 return ResourceManager.GetString("ScheduleServiceHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Authorize %APP_NAME% on iFly Pro.
+        /// </summary>
+        internal static string ScheduleServiceIFlightProAuthorize {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProAuthorize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have authorized %APP_NAME% on iFlight Pro.
+        /// </summary>
+        internal static string ScheduleServiceIFlightProAuthorized {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProAuthorized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deauthorize %APP_NAME% on iFlight Pro.
+        /// </summary>
+        internal static string ScheduleServiceIFlightProDeAuth {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProDeAuth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pull flights from iFlight Pro.  Gates, delays, weather and ATIS for every leg — on your Lock Screen, widget and watch. Your schedule syncs itself, and your family knows when you land..
+        /// </summary>
+        internal static string ScheduleServiceIFlightProDesc {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Configure %APP_NAME% for iFlightPro.
+        /// </summary>
+        internal static string ScheduleServiceIFlightProManage {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProManage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to iFlight Pro.
+        /// </summary>
+        internal static string ScheduleServiceIFlightProName {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have not authorized %APP_NAME% to pull flights from iFlight Pro.
+        /// </summary>
+        internal static string ScheduleServiceIFlightProNotAuthorized {
+            get {
+                return ResourceManager.GetString("ScheduleServiceIFlightProNotAuthorized", resourceCulture);
             }
         }
         

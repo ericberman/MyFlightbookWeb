@@ -1970,4 +1970,10 @@ Proceed with import?</value>
   <data name="FlightDeckScanLabel" xml:space="preserve">
     <value>Scan from flight deck</value>
   </data>
+  <data name="IFlightProRefreshFailed" xml:space="preserve">
+    <value>Unable to refresh access to iFlight Pro</value>
+  </data>
+  <data name="ImportIFlightProImport" xml:space="preserve">
+    <value>Import from iFlight Pro</value>
+  </data>
 </root>

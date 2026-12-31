@@ -8,20 +8,20 @@
 <h2>@Resources.LocalizedText.ImportPromptSelectSource</h2>
 <table cellpadding="5">
     <tr>
-        <td style="text-align: center; height: 150px;"><img style="vertical-align: middle; max-width: 150px;" src="@("~/images/flightimportsample.png".ToAbsolute())" onclick="javascript: window.location = 'import?id=CSV';" /></td>
+        <td class="c imgMiddle" style="height: 150px;"><img style="max-width: 100px;" src="@("~/images/flightimportsample.png".ToAbsolute())" onclick="javascript: window.location = 'import?id=CSV';" /></td>
         <td>
             <ul class="nextStep">
-                <li style="font-weight: bold;"><a href="import?id=csv">@Resources.LocalizedText.ImportSourceCSVFile</a></li>
+                <li class="b"><a href="import?id=csv">@Resources.LocalizedText.ImportSourceCSVFile</a></li>
             </ul>
         </td>
     </tr>
     @foreach (ExternalFlightSource source in sources)
     {
         <tr>
-            <td style="text-align: center; height: 150px;"><img style="vertical-align: middle; max-width: 150px;" src="@source.IconHRef" onclick="javascript: window.location='import?id=@source.ID';" /></td>
+            <td class="c imgMiddle" style="height: 150px;"><img style="max-width: 100px;" src="@source.IconHRef" onclick="javascript: window.location='import?id=@source.ID';" /></td>
             <td>
                 <ul class="nextStep">
-                    <li style="font-weight: bold;"><a href="import?id=@source.ID">@source.ServicePrompt</a></li>
+                    <li class="b"><a href="import?id=@source.ID">@source.ServicePrompt</a></li>
                 </ul>
             </td>
         </tr>
