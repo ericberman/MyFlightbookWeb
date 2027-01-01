@@ -59,22 +59,23 @@ namespace MyFlightbook.OAuth.FlightPro
             }
         }
 
-        // TODO: can this be shared with FlightCrewViewClient?  It's almost identical, except for the endpoint and the result type.
         protected async Task<IEnumerable<PendingFlight>> FlightsFromDate(string szUser, DateTime? dtFrom, DateTime? dtTo, bool fAutofill)
         {
-            NameValueCollection nvc = HttpUtility.ParseQueryString(string.Empty);
-            if (dtFrom.HasValue && dtFrom.Value.HasValue())
-                nvc["start"] = dtFrom.Value.Date.YMDString();
-            if (dtTo.HasValue && dtTo.Value.HasValue())
-                nvc["end"] = dtTo.Value.YMDString();
-            string endpoint = String.Format(CultureInfo.InvariantCulture, "{0}?{1}", flightsEndpoint, nvc.ToString());
-
             string nextCursor = string.Empty;
 
             List<PendingFlight> lstFlights = new List<PendingFlight>();
 
             while (nextCursor != null)
             {
+                NameValueCollection nvc = HttpUtility.ParseQueryString(string.Empty);
+                if (dtFrom.HasValue && dtFrom.Value.HasValue())
+                    nvc["start"] = dtFrom.Value.Date.YMDString();
+                if (dtTo.HasValue && dtTo.Value.HasValue())
+                    nvc["end"] = dtTo.Value.YMDString();
+                if (!String.IsNullOrEmpty(nextCursor))
+                    nvc["cursor"] = nextCursor;
+
+                string endpoint = String.Format(CultureInfo.InvariantCulture, "{0}?{1}", flightsEndpoint, nvc.ToString());
                 IEnumerable<PendingFlight> lstNew = (IEnumerable<PendingFlight>)await SharedHttpClient.GetResponseForAuthenticatedUri(new Uri(endpoint), AuthState.AccessToken, HttpMethod.Get, null, (response) =>
                 {
                     string szResult = response.Content.ReadAsStringAsync().Result;
@@ -92,15 +93,7 @@ namespace MyFlightbook.OAuth.FlightPro
 
                         pf.MapTail();   // Map the display tail to a user aircraft.
 
-                        // Date is likely UTC at this point because it comes from a UTC value like departure time.
-                        // Autofill will reset it to match the first (pseudo) time stamp, using the AutoFillOptions offset, but that's
-                        // generally a bad offset to use because that's global, not based on the departure airport.
-                        if (pf.CustomProperties.PropertyExistsWithID(CustomPropertyType.KnownProperties.IDPropDeadhead))
-                        {
-                            pf.TotalFlightTime = pf.PIC = pf.SIC = pf.Nighttime = 0;
-                            pf.Landings = pf.Approaches = pf.FullStopLandings = pf.NightLandings = 0;
-                        }
-                        else if (fAutofill)
+                        if (fAutofill)
                         {
                             DateTime dtSave = pf.Date;
                             using (FlightData fd = new FlightData())
