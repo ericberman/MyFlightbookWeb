@@ -740,7 +740,7 @@
     <value>Deauthorize %APP_NAME% on iFlight Pro</value>
   </data>
   <data name="ScheduleServiceIFlightProAuthorize" xml:space="preserve">
-    <value>Authorize %APP_NAME% on iFly Pro</value>
+    <value>Authorize %APP_NAME% on iFlight Pro</value>
   </data>
   <data name="ScheduleServiceIFlightProNotAuthorized" xml:space="preserve">
     <value>You have not authorized %APP_NAME% to pull flights from iFlight Pro</value>

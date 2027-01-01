@@ -1726,7 +1726,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Authorize %APP_NAME% on iFly Pro.
+        ///   Looks up a localized string similar to Authorize %APP_NAME% on iFlight Pro.
         /// </summary>
         internal static string ScheduleServiceIFlightProAuthorize {
             get {
