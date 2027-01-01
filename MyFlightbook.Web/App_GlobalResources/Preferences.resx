@@ -728,7 +728,7 @@
     <value>You have authorized %APP_NAME% to pull maintenance data from MyTailLog</value>
   </data>
   <data name="ScheduleServiceIFlightProManage" xml:space="preserve">
-    <value>Configure %APP_NAME% for iFlightPro</value>
+    <value>Configure %APP_NAME% for iFlight Pro</value>
   </data>
   <data name="ScheduleServiceIFlightProName" xml:space="preserve">
     <value>iFlight Pro</value>

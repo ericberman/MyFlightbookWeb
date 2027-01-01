@@ -1762,7 +1762,7 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Configure %APP_NAME% for iFlightPro.
+        ///   Looks up a localized string similar to Configure %APP_NAME% for iFlight Pro.
         /// </summary>
         internal static string ScheduleServiceIFlightProManage {
             get {
